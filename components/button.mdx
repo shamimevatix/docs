@@ -1,0 +1,205 @@
+---
+title: "Button Component — 121 Interactive Variants for Astro"
+sidebarTitle: "Button"
+description: "121 button variants built with Astro, CVA, and Alpine.js. Includes Async, Expand, Morph, and Typewriter styles with full variant and size control."
+---
+
+The UIXBlocks Button is a single, composable Astro component backed by Class Variance Authority (CVA). It renders as a `<button>` by default and automatically switches to an `<a>` tag when you pass an `href` prop — no extra components needed. With 121 variants spanning async states, morphing animations, expanding layouts, and typewriter effects, you have a button for every interaction pattern.
+
+## Variants
+
+The button collection includes these highlighted variant groups across 121 total components:
+
+- **Async success** — Shows a success state after an async operation completes (outline and default styles)
+- **Async icon** — Replaces button text with an animated icon during loading
+- **Async progress** — Displays a progress bar inside the button while loading
+- **Async error** — Transitions to an error state when an operation fails
+- **Expand button** — Grows horizontally on hover to reveal additional content
+- **Morph button** — Smoothly morphs its shape or content on interaction
+- **Typewriter** — Animates text character by character using Alpine.js
+
+## Installation
+
+```bash
+npx uixblocks@latest add button
+```
+
+## The `buttonVariants` CVA config
+
+All styling is driven by a single CVA definition. You can extend or override it by passing a `class` prop.
+
+```typescript
+// Button.astro — buttonVariants definition
+const buttonVariants = cva(
+  'inline-flex items-center justify-center whitespace-nowrap rounded text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer',
+  {
+    defaultVariants: {
+      size: 'default',
+      variant: 'default',
+      rounded: 'default',
+    },
+    variants: {
+      size: {
+        clear: '',
+        default: 'h-10 px-4 py-2',
+        icon: 'h-10 w-10',
+        lg: 'h-11 px-8',
+        sm: 'h-9 px-3',
+      },
+      variant: {
+        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+        destructive:
+          'bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
+        outline:
+          'border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/50',
+        secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+        ghost: 'hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50',
+        link: 'text-primary underline-offset-4 hover:underline',
+      },
+      rounded: {
+        default: 'rounded',
+        full: 'rounded-full',
+        lg: 'rounded-lg',
+        none: 'rounded-none',
+      },
+    },
+  }
+)
+```
+
+## Props
+
+<ParamField path="variant" type="'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link'" default="'default'">
+  Controls the visual style of the button. Maps directly to a CVA variant that applies the appropriate background, text, and hover colours.
+</ParamField>
+
+<ParamField path="size" type="'default' | 'sm' | 'lg' | 'icon' | 'clear'" default="'default'">
+  Sets the button dimensions. Use `icon` for square icon-only buttons and `clear` to strip all sizing so you can apply your own padding.
+</ParamField>
+
+<ParamField path="rounded" type="'default' | 'full' | 'lg' | 'none'" default="'default'">
+  Controls border-radius. `full` creates a pill shape; `none` removes all rounding for flush designs.
+</ParamField>
+
+<ParamField path="type" type="'button' | 'submit' | 'reset'" default="'button'">
+  The HTML `type` attribute. Ignored when the component renders as an `<a>` tag.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Disables the button. Applies `pointer-events-none` and `opacity-50` via CVA base styles.
+</ParamField>
+
+<ParamField path="href" type="string">
+  When provided, the component renders as an `<a>` tag instead of a `<button>`. All other props remain valid.
+</ParamField>
+
+<ParamField path="class" type="string">
+  Additional classes merged via `tailwind-merge`. Use this to override or extend individual CVA tokens.
+</ParamField>
+
+## Full component source
+
+```astro
+---
+// Button.astro
+import { cva, type VariantProps } from 'class-variance-authority'
+import { clsx, type ClassValue } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+export interface ButtonProps extends VariantProps<typeof buttonVariants> {
+  type?: 'button' | 'submit' | 'reset'
+  disabled?: boolean
+  class?: string
+  href?: string
+  [key: string]: any
+}
+
+const {
+  rounded = 'default',
+  variant = 'default',
+  size = 'default',
+  disabled = false,
+  type = 'button',
+  class: className,
+  href,
+  ':href': dynamicHref,
+  ...alpineProps
+} = Astro.props
+
+// Renders as <a> when a static or Alpine dynamic href is present
+const Tag = href || dynamicHref ? 'a' : 'button'
+---
+
+<Tag
+  type={href || dynamicHref ? undefined : type}
+  href={href}
+  disabled={href || dynamicHref ? undefined : disabled}
+  class={cn(buttonVariants({ variant, size, rounded }), className)}
+  {...dynamicHref ? { ':href': dynamicHref } : {}}
+  {...alpineProps}
+>
+  <slot />
+</Tag>
+```
+
+## Usage examples
+
+### Basic buttons
+
+```astro
+---
+import Button from './Button.astro'
+---
+
+<Button variant="default">Save changes</Button>
+<Button variant="outline">Cancel</Button>
+<Button variant="destructive">Delete account</Button>
+<Button variant="ghost" size="sm">Dismiss</Button>
+```
+
+### Link button
+
+```astro
+<Button href="/dashboard" variant="link">
+  Go to dashboard
+</Button>
+```
+
+### Icon button
+
+```astro
+---
+import { Search } from '@lucide/astro'
+---
+
+<Button variant="outline" size="icon" aria-label="Search">
+  <Search class="w-4 h-4" />
+</Button>
+```
+
+### Async success button (Alpine.js)
+
+```astro
+<Button
+  variant="outline"
+  x-data="{ loading: false, done: false }"
+  x-on:click="loading = true; setTimeout(() => { loading = false; done = true }, 1500)"
+  x-bind:disabled="loading"
+>
+  <span x-show="!loading && !done">Submit</span>
+  <span x-show="loading">Loading…</span>
+  <span x-show="done">Done ✓</span>
+</Button>
+```
+
+<Tip>
+  Use the `clear` size variant when embedding a button inside a custom container where you want full control over padding and height — it strips all sizing tokens from the CVA base.
+</Tip>
+
+<Note>
+  All 121 variants are pre-built copies of the single `Button.astro` component. When you copy a variant from the site you get the complete `.astro` file plus any Alpine.js logic specific to that variant.
+</Note>

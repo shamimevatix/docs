@@ -1,0 +1,210 @@
+---
+title: "Dialog Component — Accessible Modal Dialogs for Astro"
+sidebarTitle: "Dialog"
+description: "12 dialog variants for Astro with body scroll lock, Escape key handler, focus trap via x-trap, and backdrop click to close. Fully ARIA-compliant modals."
+---
+
+The UIXBlocks Dialog is an Alpine.js-powered modal system built for accessibility and composability. It handles body scroll locking, keyboard Escape dismissal, focus trapping with Alpine's `x-trap` directive, and optional backdrop-click closing — all without a UI library dependency. You compose the dialog from seven sub-components, giving you precise control over every region.
+
+## Variants
+
+| # | Variant |
+|---|---|
+| 1 | Modal Dialog |
+| 2 | Large Dialog |
+| 3 | Dialog with Icon Header |
+| 4 | Custom Trigger Dialog |
+| 5 | Scrollable Dialog |
+| 6 | Dialog with Input |
+| 7 | Success Dialog |
+| 8 | Warning Dialog |
+| 9 | Dialog with Close Button |
+| 10 | Dialog with Form |
+| 11 | Confirmation Dialog |
+| 12 | Side Panel Dialog |
+
+## Installation
+
+```bash
+npx uixblocks@latest add dialog
+```
+
+## Sub-components
+
+| Component | `data-slot` value | Purpose |
+|---|---|---|
+| `Dialog.astro` | `dialog` | Root container; owns the Alpine.js state machine |
+| `DialogOverlay.astro` | `dialog-overlay` | Semi-transparent backdrop; closes dialog on click (unless modal) |
+| `DialogContent.astro` | `dialog-content` | Centred panel; hosts the focus trap via `x-trap` |
+| `DialogHeader.astro` | `dialog-header` | Flex column container for title and description |
+| `DialogTitle.astro` | `dialog-title` | `<h2>` heading rendered inside the header |
+| `DialogDescription.astro` | `dialog-description` | Muted supporting text below the title |
+| `DialogFooter.astro` | `dialog-footer` | Flex row for action buttons |
+| `DialogTrigger.astro` | `dialog-trigger` | Button or custom element that opens the dialog |
+
+## Key features
+
+### Body scroll lock
+
+When the dialog opens, `dialog__handleBodyScroll()` sets `document.body.style.overflow = 'hidden'`. When it closes, the overflow style is restored to an empty string.
+
+### Escape key handler
+
+`dialog__handleEscape()` attaches a `keydown` listener to `window`. When the user presses `Escape` while the dialog is open, `dialog__close()` fires and the event is prevented.
+
+### Focus trap
+
+`DialogContent` uses Alpine.js `x-trap="dialog__isOpen()"` to keep keyboard focus inside the dialog panel while it is open. Focus returns to the trigger element when the dialog closes.
+
+### Backdrop click to close
+
+`DialogOverlay` calls `dialog__close()` on click unless `dialog__IsModal` is `true`. Pass `modal={true}` to `Dialog` when you want to force the user to interact with the content before dismissing.
+
+## Dialog.astro — state machine
+
+```astro
+---
+// Dialog.astro
+interface Props {
+  class?: string
+  open?: boolean
+  onOpenChange?: string
+  modal?: boolean
+  [key: string]: any
+}
+
+const { class: className, open = false, onOpenChange, modal = false, ...alpineProps } = Astro.props
+
+const defaultXData = `{
+  dialog__open: ${open},
+  dialog__IsModal: ${modal},
+  dialog__isMobile: window.innerWidth < 768,
+
+  init() { this.dialog__init(); },
+
+  dialog__init() {
+    this.dialog__updateIsMobile();
+    window.addEventListener('resize', () => this.dialog__updateIsMobile());
+    this.dialog__setupEventListeners();
+  },
+
+  dialog__toggle() {
+    this.dialog__open = !this.dialog__open;
+    this.dialog__handleBodyScroll();
+  },
+
+  dialog__close() {
+    this.dialog__open = false;
+    this.dialog__handleBodyScroll();
+  },
+
+  dialog__openDialog() {
+    this.dialog__open = true;
+    this.dialog__handleBodyScroll();
+  },
+
+  dialog__isOpen() {
+    return this.dialog__open;
+  },
+
+  dialog__handleBodyScroll() {
+    document.body.style.overflow = this.dialog__open ? 'hidden' : '';
+  },
+
+  dialog__handleEscape() {
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.dialog__open) {
+        e.preventDefault();
+        this.dialog__close();
+      }
+    });
+  },
+
+  dialog__trapFocus() {
+    if (this.dialog__open) {
+      const focusableElements = this.$refs.dialog?.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      focusableElements?.[0]?.focus();
+    }
+  }
+}`
+---
+
+<div
+  x-data={defaultXData}
+  x-ref="root"
+  data-slot="dialog"
+  data-modal={modal}
+  class={cn('group/dialog relative', className)}
+  {...alpineProps}
+>
+  <slot />
+</div>
+```
+
+## Props
+
+<ParamField path="open" type="boolean" default="false">
+  Initial open state. You can control this server-side; Alpine.js then manages changes at runtime.
+</ParamField>
+
+<ParamField path="modal" type="boolean" default="false">
+  When `true`, sets `dialog__IsModal = true` which prevents the overlay click from closing the dialog. The user must interact with an explicit close button.
+</ParamField>
+
+<ParamField path="maxWidth" type="'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'full'" default="'md'">
+  Applied to `DialogContent`. Sets the maximum width of the centred dialog panel.
+</ParamField>
+
+<ParamField path="onOpenChange" type="string">
+  A JavaScript expression called with the new open state whenever the dialog opens or closes. Useful for syncing state to a parent Alpine component.
+</ParamField>
+
+## Usage example
+
+```astro
+---
+import Dialog from './Dialog.astro'
+import DialogTrigger from './DialogTrigger.astro'
+import DialogOverlay from './DialogOverlay.astro'
+import DialogContent from './DialogContent.astro'
+import DialogHeader from './DialogHeader.astro'
+import DialogTitle from './DialogTitle.astro'
+import DialogDescription from './DialogDescription.astro'
+import DialogFooter from './DialogFooter.astro'
+---
+
+<Dialog modal={false}>
+  <!-- Trigger -->
+  <DialogTrigger>
+    Open dialog
+  </DialogTrigger>
+
+  <!-- Backdrop -->
+  <DialogOverlay />
+
+  <!-- Panel -->
+  <DialogContent maxWidth="md">
+    <DialogHeader>
+      <DialogTitle>Confirm action</DialogTitle>
+      <DialogDescription>
+        This action cannot be undone. Are you sure you want to continue?
+      </DialogDescription>
+    </DialogHeader>
+
+    <DialogFooter>
+      <button type="button" x-on:click="dialog__close()">Cancel</button>
+      <button type="button">Confirm</button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+<Note>
+  `DialogContent` uses `x-trap="dialog__isOpen()"` from the Alpine.js Focus plugin. Make sure you include `@alpinejs/focus` in your project, otherwise the focus trap will silently do nothing.
+</Note>
+
+<Tip>
+  Use `modal={true}` for destructive confirmation dialogs where an accidental backdrop click could lose work. For non-critical modals like info panels, leave `modal` as its default `false` so users can dismiss by clicking outside.
+</Tip>

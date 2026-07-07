@@ -1,0 +1,208 @@
+---
+title: "Card Component — Flexible Content Containers for Astro"
+sidebarTitle: "Card"
+description: "12 Astro card variants — Notification, Pricing, Repository, Stats, and Profile. Sub-components carry data-slot attributes for precise CSS targeting."
+---
+
+The UIXBlocks Card system gives you a set of composable Astro sub-components that you assemble like building blocks. Each sub-component exposes a `data-slot` attribute so you can target individual parts with CSS selectors — no prop drilling or complex class overrides required. The 12 pre-built variants cover the most common card use cases found in real products.
+
+## Variants
+
+| # | Variant |
+|---|---|
+| 1 | Notification Card |
+| 2 | Pricing Card |
+| 3 | Repository Card |
+| 4 | Stats Card |
+| 5 | Profile Card |
+| 6 | Meeting Notes Card |
+| 7 | Product Card |
+| 8 | Image Card |
+| 9 | Signup Card |
+| 10 | Login Card |
+| 11 | Featured Card |
+| 12 | Compact Card |
+
+## Installation
+
+```bash
+npx uixblocks@latest add card
+```
+
+## Sub-components
+
+| Component | `data-slot` value | Purpose |
+|---|---|---|
+| `Card.astro` | `card` | Root container with background, border, and shadow |
+| `CardHeader.astro` | `card-header` | Grid-based header region; handles `CardAction` placement automatically |
+| `CardTitle.astro` | `card-title` | Semibold heading text |
+| `CardDescription.astro` | `card-description` | Muted secondary text below the title |
+| `CardContent.astro` | `card-content` | Main body area with horizontal padding |
+| `CardFooter.astro` | `card-footer` | Footer row for actions or metadata |
+| `CardAction.astro` | `card-action` | Positions an element in the top-right of the header grid |
+
+### Card.astro
+
+```astro
+---
+// Card.astro
+import { clsx, type ClassValue } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+interface Props {
+  class?: string
+  [key: string]: any
+}
+
+const { class: className, ...rest } = Astro.props
+---
+
+<div
+  data-slot="card"
+  class={cn(
+    'bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm',
+    className
+  )}
+  {...rest}
+>
+  <slot />
+</div>
+```
+
+### CardHeader.astro
+
+The header uses CSS container queries (`@container/card-header`) and a two-column grid. When a `CardAction` child is present (detected via `has-data-[slot=card-action]`), the grid automatically reserves the right column for it.
+
+```astro
+---
+// CardHeader.astro
+---
+
+<div
+  data-slot="card-header"
+  class={cn(
+    '@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6',
+    className
+  )}
+  {...rest}
+>
+  <slot />
+</div>
+```
+
+### CardTitle.astro
+
+```astro
+---
+// CardTitle.astro
+---
+
+<div data-slot="card-title" class={cn('leading-none font-semibold', className)} {...rest}>
+  <slot />
+</div>
+```
+
+### CardDescription.astro
+
+```astro
+---
+// CardDescription.astro
+---
+
+<div data-slot="card-description" class={cn('text-muted-foreground text-sm', className)} {...rest}>
+  <slot />
+</div>
+```
+
+### CardContent.astro
+
+```astro
+---
+// CardContent.astro
+---
+
+<div data-slot="card-content" class={cn('px-6', className)} {...rest}>
+  <slot />
+</div>
+```
+
+### CardFooter.astro
+
+```astro
+---
+// CardFooter.astro
+---
+
+<div
+  data-slot="card-footer"
+  class={cn('flex items-center px-6 [.border-t]:pt-6', className)}
+  {...rest}
+>
+  <slot />
+</div>
+```
+
+### CardAction.astro
+
+`CardAction` places itself in column 2, row 1–2 of the `CardHeader` grid, pinning content such as a badge or menu button to the top-right corner.
+
+```astro
+---
+// CardAction.astro
+---
+
+<div
+  data-slot="card-action"
+  class={cn('col-start-2 row-span-2 row-start-1 self-start justify-self-end', className)}
+  {...rest}
+>
+  <slot />
+</div>
+```
+
+## Usage example
+
+The following shows a complete Notification Card built from all seven sub-components:
+
+```astro
+---
+import Card from './Card.astro'
+import CardHeader from './CardHeader.astro'
+import CardTitle from './CardTitle.astro'
+import CardDescription from './CardDescription.astro'
+import CardContent from './CardContent.astro'
+import CardFooter from './CardFooter.astro'
+import CardAction from './CardAction.astro'
+---
+
+<Card>
+  <CardHeader>
+    <CardTitle>New message</CardTitle>
+    <CardDescription>You have 3 unread messages from your team.</CardDescription>
+    <CardAction>
+      <!-- Badge or menu button goes here -->
+      <span>3</span>
+    </CardAction>
+  </CardHeader>
+
+  <CardContent>
+    <p>Alex: "Can you review the latest PR before EOD?"</p>
+  </CardContent>
+
+  <CardFooter>
+    <button type="button">Mark all as read</button>
+  </CardFooter>
+</Card>
+```
+
+<Tip>
+  You can target any sub-component from a parent CSS selector using the `data-slot` attribute. For example, `[data-slot="card-header"]` lets you style the header without adding extra classes.
+</Tip>
+
+<Note>
+  `CardAction` only affects layout when it is a direct child of `CardHeader`. The `has-data-[slot=card-action]` selector on `CardHeader` activates the two-column grid automatically — you do not need to pass any additional props.
+</Note>

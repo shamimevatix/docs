@@ -1,0 +1,78 @@
+---
+title: "UIXBlocks CLI: Add Any Component to Astro Projects"
+sidebarTitle: "Overview"
+description: "Install any UIXBlocks component or full block directly into your Astro project with a single CLI command — no copy-paste required."
+---
+
+The UIXBlocks CLI eliminates the manual step of copying and pasting component code into your project. Instead, you run a single command, and the CLI writes the component files directly into your codebase — wiring up the correct file structure, resolving dependencies, and keeping everything consistent as UIXBlocks releases updates.
+
+## Two CLI Approaches
+
+UIXBlocks provides two complementary CLI methods depending on what you want to install.
+
+<CardGroup cols={2}>
+  <Card title="uixblocks CLI — UI Primitives" icon="cube" href="/cli/commands">
+    Use `npx uixblocks@latest add` to install individual UI components like buttons, dialogs, tabs, and other primitives.
+
+    ```bash
+    npx uixblocks@latest add <component-name>
+    ```
+  </Card>
+  <Card title="shadcn Registry — Full Blocks" icon="layer-group" href="/cli/commands">
+    Use `pnpm dlx shadcn@latest add` to install complete, production-ready page sections such as hero blocks and navbar variants.
+
+    ```bash
+    pnpm dlx shadcn@latest add @uixblocks-astro/<block-name>
+    ```
+  </Card>
+</CardGroup>
+
+## Prerequisites
+
+Before running any UIXBlocks CLI command, make sure your environment meets the following requirements:
+
+- **Node.js 18 or higher** — the CLI requires a modern Node.js runtime
+- **An Astro project** — UIXBlocks components are built for the Astro framework
+- **Tailwind CSS v4** — your Astro project must be configured with Tailwind CSS v4
+
+## Quick Start
+
+<Steps>
+  <Step title="Find a component">
+    Browse the full component library at [uixblocks-frontend.js.uxdx.cc/components](https://uixblocks-frontend.js.uxdx.cc/components) and pick the component or block you want to add to your project.
+  </Step>
+  <Step title="Copy the CLI command">
+    On the component's detail page, click the **CLI** tab. The exact install command for that component is shown there — ready to copy.
+  </Step>
+  <Step title="Run the command in your project root">
+    Open a terminal, navigate to the root of your Astro project, and paste the command you copied.
+
+    ```bash
+    # Example: installing the Dialog component
+    npx uixblocks@latest add dialog
+    ```
+  </Step>
+  <Step title="Component files are added automatically">
+    The CLI writes all required files into your project. Your component is ready to import and use immediately — no further configuration needed.
+  </Step>
+</Steps>
+
+## Why Use the CLI
+
+Manually copying component code works, but the CLI gives you several advantages that pay off as your project grows:
+
+- **Automatic dependency management** — the CLI installs any peer dependencies the component requires, so you never miss a package
+- **Consistent file structure** — every component lands in the correct location following the UIXBlocks project conventions
+- **Easy updates** — re-running the add command pulls in the latest version of a component, keeping your codebase in sync with UIXBlocks releases
+
+<Note>
+  Pro components require an active license. The CLI will prompt you to authenticate if needed before installing a Pro component.
+</Note>
+
+## Next Steps
+
+Once you're comfortable with the CLI workflow, explore the full command reference to see every available option.
+
+<Card title="CLI Command Reference" icon="terminal" href="/cli/commands">
+  Browse every UIXBlocks CLI command with syntax, options, and examples.
+</Card>

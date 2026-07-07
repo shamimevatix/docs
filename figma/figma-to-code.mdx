@@ -1,0 +1,56 @@
+---
+title: "Convert Figma Designs to UIXBlocks Code Instantly"
+sidebarTitle: "Figma to Code"
+description: "Use the uixblocks/studio Figma plugin to turn any Figma frame into clean, accessible UIXBlocks/ui code in seconds — then install it via CLI."
+---
+
+The **uixblocks/studio** Figma plugin bridges the gap between design and development. You select a frame or component in Figma, the AI analyses it, and you receive clean, accessible UIXBlocks/ui code — ready to copy-paste directly into your project or install with a single CLI command. No manual translation, no guesswork about component names.
+
+<Note>
+  Figma to Code requires the **Figma Kit add-on** ($49, one-time) or the **All-Access Lifetime Pass**. Visit the [pricing page](/pricing/plans) to add it to your account.
+</Note>
+
+## How It Works
+
+<Steps>
+  <Step title="Install the uixblocks/studio plugin">
+    Open Figma and search for **uixblocks/studio** in the Figma Community. Install the plugin to your workspace — it's available to all Figma users.
+  </Step>
+  <Step title="Open your design file and select a frame or component">
+    Navigate to the design file you want to convert. Select any frame or component you'd like to turn into code. The plugin works with both individual components and full-page layouts.
+  </Step>
+  <Step title="Run the plugin — AI generates your code">
+    Launch uixblocks/studio from the Figma plugins menu. The AI inspects your selection and generates clean, accessible UIXBlocks/ui code within seconds, reflecting the exact layout, spacing, and tokens in your design.
+  </Step>
+  <Step title="Copy the code or use the CLI install command">
+    Copy the generated code directly from the plugin panel, or use the CLI install command the plugin provides to add the matching pre-built block to your project in one step.
+  </Step>
+</Steps>
+
+## Capabilities
+
+<CardGroup cols={3}>
+  <Card title="Convert Figma to UI Code" icon="wand-magic-sparkles" href="/figma/figma-to-code">
+    Select any design frame — web or mobile — and let the AI generate clean, accessible uixblocks/ui code that matches your design with precision.
+  </Card>
+  <Card title="Import & Export Variables" icon="arrow-right-arrow-left" href="/figma/figma-to-code">
+    Push and pull design tokens between Figma and your codebase. Tokens export in **OKLCH, HEX, RGB, and HSL**, fully compatible with Tailwind CSS 4 and shadcn/ui themes.
+  </Card>
+  <Card title="Copy Blocks CLI" icon="terminal" href="/figma/figma-to-code">
+    Every pre-built UIXBlocks block has a corresponding CLI command. Copy it straight from the plugin panel and run it in your terminal to scaffold the block instantly.
+  </Card>
+</CardGroup>
+
+## CLI Example
+
+When you use the **Copy Blocks CLI** feature, the plugin generates a ready-to-run install command. Paste it into your terminal and the block is added to your project automatically:
+
+```bash
+pnpm dlx shadcn@latest add @uixblocks-astro/hero-centered-typewriter
+```
+
+You can swap out `hero-centered-typewriter` for the name of any block displayed in the plugin. The command fetches the component, its dependencies, and the correct configuration for your project.
+
+<Tip>
+  Export your Figma variables as design tokens and import them into your codebase before generating code. When both Figma and your project share the same token names and values, the generated code references your existing tokens directly — keeping colours, spacing, and typography perfectly consistent across design and production.
+</Tip>

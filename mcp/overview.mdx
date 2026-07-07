@@ -1,0 +1,85 @@
+---
+title: "UIXBlocks MCP: AI-Powered IDE Integration for Devs"
+sidebarTitle: "MCP Overview"
+description: "Connect UIXBlocks to your AI IDE using Model Context Protocol — get accurate component suggestions and code generation in Cursor, Windsurf, and more."
+---
+
+UIXBlocks MCP brings your entire UIXBlocks component library directly into your AI coding assistant. Instead of describing components to your AI or pasting in code snippets, your IDE understands UIXBlocks natively — giving you accurate prop suggestions, correct variant names, and generated component code that matches the actual UIXBlocks API.
+
+## What Is MCP?
+
+The **Model Context Protocol (MCP)** is an open standard that lets AI-powered development tools connect to external knowledge sources. When your IDE supports MCP, you can register data providers — like UIXBlocks — so the AI has real, up-to-date context about the libraries you're using, rather than relying on outdated training data.
+
+UIXBlocks publishes an MCP server that exposes the full component registry. Once connected, your AI assistant can answer questions about components, generate usage examples, and suggest props — all grounded in the actual UIXBlocks library.
+
+## What UIXBlocks MCP Enables
+
+With UIXBlocks MCP active in your IDE, your AI coding workflow changes significantly:
+
+- **Full component awareness** — your assistant understands every UIXBlocks component, block, and variant without you needing to explain them
+- **Natural language code generation** — ask your assistant to "add a centered hero with a typewriter headline" and it generates correct UIXBlocks block code
+- **Accurate prop suggestions** — your AI recommends the right props, sizes, and variants based on the live UIXBlocks component definitions
+- **Less back-and-forth** — stop correcting hallucinated API shapes; MCP gives the AI verified component signatures
+
+As one developer put it: *"MCP out of the box and IDE support make it super convenient."*
+
+## Supported IDEs
+
+MCP works in any IDE that implements the Model Context Protocol. Confirmed compatible tools include:
+
+<CardGroup cols={2}>
+  <Card title="Cursor" icon="arrow-pointer" href="/pricing/plans">
+    Cursor has native MCP support. Register the UIXBlocks MCP server in your Cursor settings to enable component-aware AI completions.
+  </Card>
+  <Card title="Windsurf" icon="wind" href="/pricing/plans">
+    Windsurf supports MCP out of the box. Add the UIXBlocks MCP endpoint in your Windsurf configuration to get started.
+  </Card>
+  <Card title="GitHub Copilot" icon="github" href="/pricing/plans">
+    GitHub Copilot in IDEs that support MCP extensions can also connect to the UIXBlocks registry.
+  </Card>
+  <Card title="Other MCP-compatible IDEs" icon="code" href="/pricing/plans">
+    Any editor or AI assistant that speaks the Model Context Protocol can connect to UIXBlocks MCP.
+  </Card>
+</CardGroup>
+
+## Plans That Include MCP
+
+MCP access is included with every paid UIXBlocks plan. Free blocks do not include MCP.
+
+| Plan | MCP Included | Notes |
+|---|---|---|
+| **Starter** | ✅ Full MCP Access | 1 active device |
+| **Pro** | ✅ Full MCP Access | 1 active device, priority support |
+| **Agency** | ✅ Full MCP Access | Unlimited devices, 2 team seats |
+| **All-Access Lifetime Pass** | ✅ Full MCP Access | Unlimited devices, all future releases |
+
+<Note>
+  MCP support details are available in your account dashboard after purchasing a plan. The UIXBlocks team recommends checking the in-product documentation for the most current setup instructions for your specific IDE.
+</Note>
+
+## Getting Access
+
+Once you have an active UIXBlocks license, MCP access is available through your account dashboard. Log in, navigate to the MCP section, and follow the setup instructions for your IDE.
+
+<CardGroup cols={2}>
+  <Card title="View Plans & Pricing" icon="credit-card" href="/pricing/plans">
+    Compare Starter, Pro, Agency, and All-Access plans to find the right fit for your workflow.
+  </Card>
+  <Card title="CLI Overview" icon="terminal" href="/cli/overview">
+    Prefer installing components directly? The CLI lets you add any UIXBlocks component with a single command.
+  </Card>
+</CardGroup>
+
+## Frequently Asked Questions
+
+<AccordionGroup>
+  <Accordion title="Which IDEs support UIXBlocks MCP?">
+    Any IDE that implements the Model Context Protocol can connect to UIXBlocks MCP. This includes Cursor, Windsurf, and any other AI-powered editor with MCP support. Check your IDE's documentation for how to register a custom MCP server.
+  </Accordion>
+  <Accordion title="Is MCP included with free blocks?">
+    No. MCP requires an active paid license (Starter, Pro, Agency, or All-Access). Free blocks are available without an account, but MCP integration is a paid feature included in all paid plans.
+  </Accordion>
+  <Accordion title="What does 'Full MCP Access' mean in the Starter plan?">
+    Full MCP Access means your IDE's AI assistant gets access to the complete UIXBlocks component registry via MCP — every component, every block, every prop definition. You are not limited to a subset of components on the Starter plan.
+  </Accordion>
+</AccordionGroup>

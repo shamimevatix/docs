@@ -1,0 +1,234 @@
+---
+title: "Tabs Component — Keyboard-Navigable Tab Panels for Astro"
+sidebarTitle: "Tabs"
+description: "11 tab variants for Astro with keyboard navigation, horizontal and vertical layout, automatic or manual activation, and a full Alpine.js state machine."
+---
+
+The UIXBlocks Tabs component gives you a fully accessible tab panel system powered by Alpine.js. It supports horizontal and vertical orientation, automatic or manual tab activation, and full keyboard navigation with `ArrowRight`, `ArrowLeft`, `ArrowUp`, `ArrowDown`, `Home`, and `End` keys. Four composable sub-components let you build any tab layout from a simple pill row to scrollable or icon-decorated tab bars.
+
+## Variants
+
+| # | Variant |
+|---|---|
+| 1 | Tabs with Tables |
+| 2 | Tabs with Cards |
+| 3 | Tabs with Forms |
+| 4 | Scrollable Tabs |
+| 5 | Full Width Tabs |
+| 6 | Vertical Tabs |
+| 7 | Nested Tabs |
+| 8 | Controlled Tabs |
+| 9 | Tabs with Badge Counts |
+| 10 | Tabs with Icons |
+| 11 | Underline Tabs |
+
+## Installation
+
+```bash
+npx uixblocks@latest add tabs
+```
+
+## Sub-components
+
+| Component | `data-slot` value | Purpose |
+|---|---|---|
+| `Tabs.astro` | `tabs` | Root container; owns the Alpine.js state machine |
+| `TabsList.astro` | `tabs-list` | The horizontal or vertical tab trigger bar |
+| `TabsTrigger.astro` | `tabs-trigger` | Individual tab button; fires `tabs__setValue` on click |
+| `TabsContent.astro` | `tabs-content` | Panel shown when its tab is active |
+
+## Props
+
+<ParamField path="defaultValue" type="string" default="''">
+  The `value` of the tab that should be active on first render. If empty, the first non-disabled tab is activated automatically.
+</ParamField>
+
+<ParamField path="orientation" type="'horizontal' | 'vertical'" default="'horizontal'">
+  Controls the layout direction. Vertical orientation stacks triggers in a column and adjusts keyboard navigation to use `ArrowUp`/`ArrowDown`.
+</ParamField>
+
+<ParamField path="activationMode" type="'automatic' | 'manual'" default="'automatic'">
+  In `automatic` mode the tab activates immediately on focus. In `manual` mode the user must press `Enter` or `Space` after focusing a trigger to activate it.
+</ParamField>
+
+## Alpine.js state
+
+| Property | Type | Description |
+|---|---|---|
+| `tabs__value` | `string` | The value of the currently active tab |
+| `tabs__orientation` | `string` | Current orientation (`horizontal` or `vertical`) |
+| `tabs__activationMode` | `string` | Current activation mode |
+| `tabs__activeIndex` | `number` | Zero-based index of the active tab |
+
+## Methods
+
+| Method | Description |
+|---|---|
+| `tabs__setValue(newValue)` | Activates the tab with the given value and dispatches the `tab-change` event |
+| `tabs__isActive(value)` | Returns `true` if the given tab value matches `tabs__value` |
+| `tabs__next()` | Advances to the next non-disabled tab |
+| `tabs__prev()` | Goes back to the previous non-disabled tab |
+| `tabs__first()` | Jumps to the first non-disabled tab |
+| `tabs__last()` | Jumps to the last non-disabled tab |
+| `tabs__handleKeydown(event)` | Handles keyboard navigation events |
+
+## Keyboard navigation
+
+`tabs__handleKeydown` is bound to every `TabsTrigger` via `x-on:keydown`. The full key map is:
+
+| Key | Action |
+|---|---|
+| `ArrowRight` | Move to the next tab (horizontal layout) |
+| `ArrowDown` | Move to the next tab (vertical layout) |
+| `ArrowLeft` | Move to the previous tab (horizontal layout) |
+| `ArrowUp` | Move to the previous tab (vertical layout) |
+| `Home` | Jump to the first tab |
+| `End` | Jump to the last tab |
+
+Navigation wraps around automatically and skips disabled tabs.
+
+## Tabs.astro — state machine
+
+```astro
+---
+// Tabs.astro
+interface Props {
+  class?: string
+  defaultValue?: string
+  orientation?: 'horizontal' | 'vertical'
+  activationMode?: 'automatic' | 'manual'
+  [key: string]: any
+}
+
+const {
+  class: className,
+  defaultValue = '',
+  orientation = 'horizontal',
+  activationMode = 'automatic',
+  ...alpineProps
+} = Astro.props
+
+const tabsData = `{
+  tabs__value: '${defaultValue}',
+  tabs__orientation: '${orientation}',
+  tabs__activationMode: '${activationMode}',
+  tabs__tabs: [],
+  tabs__activeIndex: 0,
+
+  init() { this.tabs__init(); },
+
+  tabs__init() {
+    this.$nextTick(() => {
+      this.tabs__updateTabs();
+      this.tabs__setInitialTab();
+    });
+  },
+
+  tabs__setValue(newValue) {
+    const tab = this.tabs__tabs.find(t => t.value === newValue);
+    if (tab && !tab.disabled) {
+      this.tabs__value = newValue;
+      this.tabs__activeIndex = tab.index;
+      this.$dispatch('tab-change', { value: newValue, index: tab.index });
+    }
+  },
+
+  tabs__isActive(value) {
+    return this.tabs__value === value;
+  },
+
+  tabs__handleKeydown(event) {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.tabs__next();
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      this.tabs__prev();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      this.tabs__first();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      this.tabs__last();
+    }
+  }
+}`
+---
+
+<div
+  x-data={tabsData}
+  class={cn('flex flex-col gap-2', className)}
+  data-slot="tabs"
+  x-bind:data-orientation="tabs__orientation"
+  x-bind:data-value="tabs__value"
+  {...alpineProps}
+>
+  <slot />
+</div>
+```
+
+## Usage example
+
+```astro
+---
+import Tabs from './Tabs.astro'
+import TabsList from './TabsList.astro'
+import TabsTrigger from './TabsTrigger.astro'
+import TabsContent from './TabsContent.astro'
+---
+
+<Tabs defaultValue="overview" orientation="horizontal">
+  <TabsList>
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+    <TabsTrigger value="analytics">Analytics</TabsTrigger>
+    <TabsTrigger value="settings">Settings</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="overview">
+    <p>Overview content goes here.</p>
+  </TabsContent>
+
+  <TabsContent value="analytics">
+    <p>Analytics content goes here.</p>
+  </TabsContent>
+
+  <TabsContent value="settings">
+    <p>Settings content goes here.</p>
+  </TabsContent>
+</Tabs>
+```
+
+### Vertical tabs
+
+```astro
+<Tabs defaultValue="profile" orientation="vertical">
+  <TabsList>
+    <TabsTrigger value="profile">Profile</TabsTrigger>
+    <TabsTrigger value="security">Security</TabsTrigger>
+    <TabsTrigger value="billing">Billing</TabsTrigger>
+  </TabsList>
+
+  <TabsContent value="profile">Profile settings</TabsContent>
+  <TabsContent value="security">Security settings</TabsContent>
+  <TabsContent value="billing">Billing settings</TabsContent>
+</Tabs>
+```
+
+### Listening to tab changes
+
+```astro
+<div x-data="{ active: 'overview' }" @tab-change="active = $event.detail.value">
+  <Tabs defaultValue="overview">
+    <!-- triggers and content -->
+  </Tabs>
+  <p x-text="'Active tab: ' + active"></p>
+</div>
+```
+
+<Tip>
+  Disabled tabs are automatically skipped during keyboard navigation. Add the `disabled` prop to any `TabsTrigger` you want to mark as inactive without removing it from the DOM.
+</Tip>
+
+<Note>
+  `TabsContent` panels use `x-show` with an opacity transition and `x-bind:hidden` for accessibility. Screen readers see only the active panel because the `hidden` attribute is set on inactive panels via Alpine.js binding.
+</Note>

@@ -1,0 +1,210 @@
+---
+title: "Hero Blocks — Layouts, Animations & Prop Reference"
+sidebarTitle: "Hero"
+description: "All 7 UIXBlocks Hero blocks with tier info, CLI install commands, full layout and animation prop reference, and a ready-to-use Astro usage example."
+---
+
+The Hero category gives you seven distinct page-opening sections, covering every common layout pattern from a simple centered headline to an immersive full-screen video background. Every hero is driven by a single `HeroConfigBlock` prop object, so you can swap layouts, backgrounds, and animations without touching markup — just update the config.
+
+<Warning>
+  Pro blocks require an active license. Without one, the source code viewer and CLI installer are locked. [Upgrade your plan](/pricing/plans) to unlock all Pro blocks.
+</Warning>
+
+## Available Blocks
+
+<Tabs>
+  <Tab title="Free">
+    <CardGroup cols={2}>
+      <Card title="Hero Centered Typewriter" icon="type" href="/blocks/hero">
+        Centered hero with an animated typewriter headline powered by Alpine.js. Great for SaaS landing pages and product launches.
+      </Card>
+      <Card title="Hero With Rich Heading" icon="sparkles" href="/blocks/hero">
+        Centered hero with a gradient-capable rich heading and optional typewriter animation. Ideal when your headline needs extra visual weight.
+      </Card>
+      <Card title="Hero Welcome Split" icon="layout-panel-left" href="/blocks/hero">
+        Split two-column layout pairing your headline copy with a stacked-deck image mosaic and a star-rating proof element.
+      </Card>
+      <Card title="Hero Welcome Stacked" icon="layers" href="/blocks/hero">
+        Split layout similar to Hero Welcome Split, with a stacked-deck image composition and social-proof rating on the visual side.
+      </Card>
+    </CardGroup>
+  </Tab>
+  <Tab title="Pro">
+    <CardGroup cols={2}>
+      <Card title="Hero Scattered Gallery" icon="image" href="/blocks/hero">
+        Centered portfolio hero framed by floating project thumbnails that animate into view. Built for agencies and creative portfolios.
+      </Card>
+      <Card title="Hero With Stats" icon="bar-chart" href="/blocks/hero">
+        Full-width hero with an animated counter and a logo-cloud strip. Perfect for showcasing traction and social proof above the fold.
+      </Card>
+      <Card title="Hero With Slider" icon="play-circle" href="/blocks/hero">
+        Immersive full-screen hero rendered over a looping background video. Suited to bold brand and marketing campaigns.
+      </Card>
+    </CardGroup>
+  </Tab>
+</Tabs>
+
+### All 7 Blocks at a Glance
+
+| Block | Tier | Description |
+|---|---|---|
+| Hero Centered Typewriter | Free | Centered hero with animated typewriter headline |
+| Hero With Rich Heading | Free | Centered hero with animated typewriter headline |
+| Hero Welcome Split | Free | Split hero with stacked-deck image and rating |
+| Hero Welcome Stacked | Free | Split hero with stacked-deck image and rating |
+| Hero Scattered Gallery | Pro | Centered portfolio hero framed by floating project thumbnails |
+| Hero With Stats | Pro | Full-width hero with animated counter and logo cloud |
+| Hero With Slider | Pro | Immersive full-screen hero over background video |
+
+---
+
+## CLI Installation
+
+Install any free hero block directly into your Astro project using the shadcn registry:
+
+```bash
+pnpm dlx shadcn@latest add @uixblocks-astro/hero-centered-typewriter
+```
+
+Swap the slug for the block you want — for example:
+
+```bash
+pnpm dlx shadcn@latest add @uixblocks-astro/hero-welcome-split
+pnpm dlx shadcn@latest add @uixblocks-astro/hero-with-rich-heading
+pnpm dlx shadcn@latest add @uixblocks-astro/hero-welcome-stacked
+```
+
+---
+
+## Prop Reference
+
+Every hero block accepts a single `config` prop of type `HeroConfigBlock`. The table below covers the most important options.
+
+### Layout
+
+| Value | Description |
+|---|---|
+| `centered` | Single column, text and media centred on the page (default) |
+| `split` | Two-column grid — text left, media right |
+| `split-reverse` | Two-column grid — media left, text right |
+| `sidebar` | Asymmetric two-column grid (`1fr / 1.5fr`) |
+| `full-width` | Text spans the full container width, no max-width cap |
+| `full-screen` | Section fills 100 vh; ideal for video backgrounds |
+
+### Background (`bg`)
+
+| Value | Description |
+|---|---|
+| `gradient` | Soft radial gradient blobs |
+| `gradient-dots` | Gradient blobs combined with a dot-grid overlay (default) |
+| `gradient-mesh` | Multi-colour mesh of overlapping gradients |
+| `dots` | Dot-grid pattern only |
+| `particle` | Floating animated particles |
+| `image` | Full-bleed background image (set `bgImg`) |
+| `video` | Looping background video (set `bgVid`) |
+| `dark` | Solid dark background (`bg-primary-gray-950`) |
+| `none` | Transparent — inherits your page background |
+
+### Animation (`anim`)
+
+| Value | Description |
+|---|---|
+| `typewriter` | Cycles through words with a typing cursor (uses `typed` array) |
+| `fade-words` | Fades between rotating words (uses `rotWords` array) |
+| `slide-up` | Headline slides up on mount |
+| `gradient-text` | Animated rainbow gradient applied to headline text |
+| `counter` | Counts up to a target number (uses `counter` config) |
+| `glitch` | Periodic glitch pulse effect |
+
+### Badge Variants (`badge.variant`)
+
+| Value | Description |
+|---|---|
+| `default` | Neutral border and muted text |
+| `release` | Uppercase tracking with primary accent — great for "v1.0 Released" |
+| `brand` | Tinted primary background |
+| `outline` | Transparent background with border |
+
+### Proof Types (`proof.kind`)
+
+| Value | Description |
+|---|---|
+| `avatars` | Stacked user avatar circles |
+| `stars` | Five-star rating with optional score and review count |
+| `avatars-stars` | Combined avatars row + star rating |
+| `stats` | Large numeric figure with supporting label |
+| `logos-row` | Row of partner or customer logos |
+
+### Other Key Props
+
+| Prop | Type | Description |
+|---|---|---|
+| `headline` | `string` | Main heading text |
+| `subtitle` | `string` | Supporting paragraph below the heading |
+| `ctaMain` | `object` | Primary CTA button — `href`, `label`, `icon`, `variant`, `size` |
+| `ctaAlt` | `object` | Secondary CTA button — same shape as `ctaMain` |
+| `checks` | `array` | List of checkmark bullet points below the CTAs |
+| `stats` | `array` | Inline stat columns — `prefix`, `value`, `suffix`, `label` |
+| `floats` | `array` | Floating notification cards overlaid on the media panel |
+| `logoRow` | `object` | Logo strip rendered below the main hero content |
+| `scrollHint` | `boolean` | Show an animated "Scroll to explore" indicator at the bottom |
+| `parallax` | `boolean` | Enable parallax motion on floating cards as the user scrolls |
+| `overlay` | `number` | Opacity of the dark overlay for `image` and `video` backgrounds (0–1, default `0.4`) |
+| `dir` | `"ltr" \| "rtl"` | Text direction |
+| `cssClass` | `string` | Extra class applied to the outer `<section>` |
+
+---
+
+## Usage Example
+
+The example below configures a centered typewriter hero with a gradient-dots background, a badge, two CTAs, and an avatar-stars proof element.
+
+```astro
+---
+import Hero from "@/blocks/hero/Hero.astro";
+
+const heroConfig = {
+  layout: "centered",
+  bg: "gradient-dots",
+  headline: "Ship faster with",
+  anim: "typewriter",
+  typed: [
+    { word: "beautiful UI" },
+    { word: "ready-made blocks" },
+    { word: "zero boilerplate" },
+  ],
+  subtitle: "Production-ready Astro blocks and templates. Copy, paste, customise — done.",
+  badge: {
+    variant: "release",
+    icon: "sparkles",
+    text: "Now in public beta",
+  },
+  ctaMain: {
+    label: "Browse Blocks",
+    href: "/blocks",
+    icon: "arrow-right",
+    variant: "default",
+    size: "lg",
+  },
+  ctaAlt: {
+    label: "View on GitHub",
+    href: "https://github.com/uixblocks",
+    variant: "outline",
+    size: "lg",
+  },
+  proof: {
+    kind: "avatars-stars",
+    avCount: 5,
+    rating: "4.9",
+    reviews: "200+",
+    text: "Loved by developers worldwide",
+  },
+};
+---
+
+<Hero config={heroConfig} />
+```
+
+<Tip>
+  All animation modes that require Alpine.js state — `typewriter`, `fade-words`, `counter`, `glitch` — are initialised automatically inside the component. You do not need to add any extra script tags.
+</Tip>

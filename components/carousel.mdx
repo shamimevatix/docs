@@ -1,0 +1,133 @@
+---
+title: "Carousel Component — Responsive Slide Carousels for Astro"
+sidebarTitle: "Carousel"
+description: "12 carousel variants for Astro with touch/swipe support, infinite loop, autoplay, and navigation styles including Timeline, Thumbnail, and Hero layouts."
+---
+
+The UIXBlocks Carousel is a fully self-contained Astro component powered by Alpine.js. It handles responsive breakpoints, infinite loop cloning, autoplay intervals, and pointer/touch drag gestures without any external slider library. You configure the behavior through props, and Alpine.js manages all the state and transforms at runtime.
+
+## Variants
+
+| # | Variant |
+|---|---|
+| 1 | Vertical Carousel |
+| 2 | Timeline Navigation |
+| 3 | Thumbnail Navigation |
+| 4 | Hero Carousel |
+| 5 | Testimonials |
+| 6 | Product Showcase |
+| 7 | Responsive |
+| 8 | Two Per View |
+| 9 | Autoplay |
+| 10 | Infinite Loop |
+| 11 | Dots Navigation |
+| 12 | Numbers Navigation |
+
+## Installation
+
+```bash
+npx uixblocks@latest add carousel
+```
+
+## Key features
+
+### Touch and pointer drag
+
+Every carousel variant supports native touch and pointer events. The component listens for `touchstart`, `touchmove`, and `touchend` events with `.passive` modifiers to keep scrolling smooth on mobile devices. Pointer drag works on desktop as well. The component locks to either the horizontal or vertical axis after the first movement, preventing diagonal drift.
+
+### Responsive slides per view
+
+You can pass `slidesPerView` as a plain number or as a responsive object:
+
+```astro
+<!-- Always show 1 slide -->
+<Carousel slidesPerView={1} />
+
+<!-- Responsive: 1 on small, 2 on medium, 3 on large -->
+<Carousel slidesPerView={{ sm: 1, md: 2, lg: 3 }} />
+```
+
+The component updates the layout automatically on `resize` events using a debounced handler.
+
+### Infinite loop
+
+When `loop={true}`, the component clones the first and last N slides (where N equals `slidesPerView`) and injects them as hidden clones at either end of the track. When you navigate past the boundary, it animates to the clone and then snaps silently to the real slide.
+
+### Autoplay
+
+Pass a millisecond interval to `autoplay` to start automatic slide advancement. The interval clears when the component unmounts via the `destroy()` lifecycle hook.
+
+### Accessibility
+
+The carousel root element receives `role="region"` and `aria-roledescription="carousel"`. You can customise the accessible label via `ariaLabel`. Navigation indicator buttons include `aria-label="Go to slide N"` and `aria-current` attributes. Clone slides injected for infinite loop are marked `aria-hidden="true"`.
+
+## Component props
+
+<ParamField path="orientation" type="'horizontal' | 'vertical'" default="'horizontal'">
+  Sets the scroll axis. Vertical carousels translate along the Y axis.
+</ParamField>
+
+<ParamField path="align" type="'start' | 'center' | 'end'" default="'start'">
+  Controls where the active slide sits within the viewport.
+</ParamField>
+
+<ParamField path="loop" type="boolean" default="false">
+  Enables infinite looping by injecting cloned slides at both ends of the track.
+</ParamField>
+
+<ParamField path="autoplay" type="number" default="0">
+  Millisecond interval for automatic advancement. Set to `0` to disable autoplay.
+</ParamField>
+
+<ParamField path="slidesPerView" type="number | { sm?: number; md?: number; lg?: number }" default="1">
+  Number of slides visible at once. Accepts a plain number or a responsive breakpoint object.
+</ParamField>
+
+<ParamField path="ariaLabel" type="string" default="'Carousel'">
+  The accessible label applied to the carousel region element.
+</ParamField>
+
+## Usage example
+
+```astro
+---
+import Carousel from './Carousel.astro'
+import CarouselContent from './CarouselContent.astro'
+import CarouselItem from './CarouselItem.astro'
+import CarouselPrev from './CarouselPrev.astro'
+import CarouselNext from './CarouselNext.astro'
+import CarouselIndicators from './CarouselIndicators.astro'
+---
+
+<Carousel
+  orientation="horizontal"
+  slidesPerView={{ sm: 1, md: 2, lg: 3 }}
+  loop={true}
+  autoplay={4000}
+  ariaLabel="Featured products"
+>
+  <CarouselContent>
+    <CarouselItem>
+      <p>Slide one</p>
+    </CarouselItem>
+    <CarouselItem>
+      <p>Slide two</p>
+    </CarouselItem>
+    <CarouselItem>
+      <p>Slide three</p>
+    </CarouselItem>
+  </CarouselContent>
+
+  <CarouselPrev />
+  <CarouselNext />
+  <CarouselIndicators variant="dots" />
+</Carousel>
+```
+
+<Tip>
+  For Hero Carousel and Testimonial variants, use `slidesPerView={1}` with `loop={true}` and an `autoplay` interval for a cinematic full-width experience.
+</Tip>
+
+<Warning>
+  Always test carousels on real touch devices. The axis lock logic (`_axisLocked`) prevents diagonal scrolling, but some device/browser combinations handle passive listeners differently. Verify that page scroll is not blocked on your target platforms.
+</Warning>

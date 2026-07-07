@@ -1,0 +1,224 @@
+---
+title: "Get Started with UIXBlocks in Minutes"
+sidebarTitle: "Quick Start"
+description: "Add your first UIXBlocks component or block to a new or existing Astro project using the copy-paste workflow, the CLI, or the shadcn registry."
+---
+
+The fastest way to get something on screen is to grab a component from the UIXBlocks library and paste it straight into your project. This guide walks you through two paths — manual copy-paste and the CLI — so you can pick whichever fits your workflow. You'll have a working component in your project before you finish your coffee.
+
+<Note>
+  UIXBlocks requires **Tailwind CSS v4**. If your project uses an earlier version of Tailwind, follow the [Installation guide](/installation) to upgrade before continuing.
+</Note>
+
+## Choose your path
+
+<Tabs>
+  <Tab title="Copy-paste">
+    Copy-paste is the quickest way to try UIXBlocks without touching your terminal.
+
+    <Steps>
+      <Step title="Create a free account">
+        Head to [uixblocks-frontend.js.uxdx.cc/signup](https://uixblocks-frontend.js.uxdx.cc/signup) and sign up for a free account. Free-tier blocks are available immediately — no payment required.
+      </Step>
+      <Step title="Browse the component library">
+        Navigate to **Components** and use the category filters to find what you need. The library contains 1,145+ components across 20 categories, including Button, Card, Dialog, Carousel, Navigation Menu, and more.
+      </Step>
+      <Step title="Open the Code tab">
+        Click any component preview to open its detail view, then click the **Code** tab. You'll see the full Astro component source — including imports and template markup.
+      </Step>
+      <Step title="Copy and paste into your project">
+        Click **Copy** to copy the component code, then paste it into your Astro project at the appropriate path (for example, `src/components/ui/button/Button.astro`).
+
+        ```astro
+        ---
+        // src/components/ui/button/Button.astro
+        import { cva, type VariantProps } from "class-variance-authority";
+        import { clsx, type ClassValue } from "clsx";
+        import { twMerge } from "tailwind-merge";
+
+        function cn(...inputs: ClassValue[]) {
+          return twMerge(clsx(inputs));
+        }
+
+        const buttonVariants = cva(
+          "inline-flex gap-2 items-center justify-center whitespace-nowrap rounded text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 cursor-pointer",
+          {
+            defaultVariants: {
+              size: "default",
+              variant: "default",
+              rounded: "default",
+            },
+            variants: {
+              size: {
+                default: "h-10 px-4 py-2",
+                sm: "h-9 px-3",
+                lg: "h-11 px-8",
+                icon: "h-10 w-10",
+              },
+              variant: {
+                default: "bg-primary text-primary-foreground hover:bg-primary/90",
+                destructive: "bg-destructive text-white hover:bg-destructive/90",
+                outline: "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
+                secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+                ghost: "hover:bg-accent hover:text-accent-foreground",
+                link: "text-primary underline-offset-4 hover:underline",
+              },
+              rounded: {
+                default: "rounded",
+                full: "rounded-full",
+                lg: "rounded-lg",
+                none: "rounded-none",
+              },
+            },
+          }
+        );
+
+        export interface ButtonProps extends VariantProps<typeof buttonVariants> {
+          type?: "button" | "submit" | "reset";
+          disabled?: boolean;
+          class?: string;
+          href?: string;
+        }
+
+        const {
+          variant = "default",
+          size = "default",
+          rounded = "default",
+          disabled = false,
+          type = "button",
+          class: className,
+          href,
+          ...rest
+        } = Astro.props;
+
+        const Tag = href ? "a" : "button";
+        ---
+
+        <Tag
+          type={href ? undefined : type}
+          href={href}
+          disabled={href ? undefined : disabled}
+          class={cn(buttonVariants({ variant, size, rounded }), className)}
+          {...rest}
+        >
+          <slot />
+        </Tag>
+        ```
+      </Step>
+      <Step title="Use the component in any page or layout">
+        Import and render the component from your Astro page:
+
+        ```astro
+        ---
+        // src/pages/index.astro
+        import Button from "@/components/ui/button/Button.astro";
+        ---
+
+        <Button variant="default" size="lg" href="/signup">
+          Get Started
+        </Button>
+
+        <Button variant="outline" size="lg" href="/components">
+          Browse Components
+        </Button>
+        ```
+      </Step>
+    </Steps>
+
+    <Tip>
+      Pro blocks show a lock icon in the library. Unlock them by upgrading to any paid plan at [uixblocks-frontend.js.uxdx.cc/pricing](https://uixblocks-frontend.js.uxdx.cc/pricing).
+    </Tip>
+  </Tab>
+  <Tab title="CLI install">
+    The UIXBlocks CLI lets you add any component or block directly into your project from your terminal — no browser copy-paste needed.
+
+    <Steps>
+      <Step title="Add a component with the CLI">
+        Run the following command, replacing `button` with any component name from the library:
+
+        <CodeGroup>
+          ```bash npx
+          npx uixblocks@latest add button
+          ```
+
+          ```bash pnpm
+          pnpm dlx uixblocks@latest add button
+          ```
+
+          ```bash yarn
+          yarn dlx uixblocks@latest add button
+          ```
+        </CodeGroup>
+
+        The CLI resolves all required files and places them in the correct directories inside your project.
+      </Step>
+      <Step title="Add a full block via the shadcn registry">
+        Blocks (full page sections like Hero, Navbar, and CTA) are distributed through the shadcn registry. Install a block using the `shadcn` CLI:
+
+        <CodeGroup>
+          ```bash pnpm
+          pnpm dlx shadcn@latest add @uixblocks-astro/hero-centered-typewriter
+          ```
+
+          ```bash npx
+          npx shadcn@latest add @uixblocks-astro/hero-centered-typewriter
+          ```
+
+          ```bash yarn
+          yarn dlx shadcn@latest add @uixblocks-astro/hero-centered-typewriter
+          ```
+        </CodeGroup>
+
+        Swap `hero-centered-typewriter` for any block slug shown on the block's detail page in the library (for example, `hero-welcome-split`, `hero-with-stats`, or `hero-scattered-gallery`).
+      </Step>
+      <Step title="Use the block in your Astro page">
+        After the CLI finishes, import and render the block component:
+
+        ```astro
+        ---
+        // src/pages/index.astro
+        import HeroCenteredTypewriter from "@/blocks/hero/HeroCenteredTypewriter.astro";
+        ---
+
+        <HeroCenteredTypewriter
+          config={{
+            headline: "Build something amazing",
+            anim: "typewriter",
+            typed: [
+              { word: "faster" },
+              { word: "smarter" },
+              { word: "beautifully" },
+            ],
+            subtitle: "Production-ready UI blocks you can copy, paste, and ship.",
+            ctaMain: { label: "Get Started", href: "/signup", icon: "arrow-right" },
+            ctaAlt: { label: "Browse Blocks", href: "/blocks" },
+          }}
+        />
+        ```
+      </Step>
+    </Steps>
+
+    <Warning>
+      Pro-tier blocks require an active license to install via the CLI. The CLI will prompt you to authenticate if a Pro block is requested without a valid session.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## What's next?
+
+Now that you have a component working, explore the rest of the library or set up a fresh project from scratch.
+
+<CardGroup cols={2}>
+  <Card title="Full Installation Guide" icon="wrench" href="/installation">
+    Set up a new Astro project with all required dependencies configured correctly.
+  </Card>
+  <Card title="Browse Components" icon="puzzle-piece" href="/components/overview">
+    Explore all 1,145+ components across 20 categories.
+  </Card>
+  <Card title="Browse Blocks" icon="table-cells-large" href="/blocks/overview">
+    Find production-ready Hero, Navbar, CTA, and other page section blocks.
+  </Card>
+  <Card title="Figma UI Kit" icon="figma" href="/figma/overview">
+    Design first with 8,000+ Figma component variants linked to the code library.
+  </Card>
+</CardGroup>

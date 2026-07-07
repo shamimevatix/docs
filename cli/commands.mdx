@@ -1,0 +1,125 @@
+---
+title: "UIXBlocks CLI Command Reference: Syntax and Examples"
+sidebarTitle: "Commands"
+description: "Complete reference for every UIXBlocks CLI command — syntax, options, and copy-ready install examples for components and blocks."
+---
+
+The UIXBlocks CLI gives you two complementary commands: the `uixblocks` CLI for installing UI primitives, and the shadcn registry command for installing full page-section blocks. Both commands work from your project root and handle all file placement and dependency resolution automatically.
+
+## `uixblocks add` — Install a UI Component
+
+Use this command to add any individual UI primitive to your Astro project.
+
+```bash
+npx uixblocks@latest add <component-name>
+```
+
+Replace `<component-name>` with the name of the component you want to install. The CLI writes the component files into your project and resolves all required dependencies.
+
+### Package Manager Variants
+
+<CodeGroup>
+  ```bash npm
+  npx uixblocks@latest add <component-name>
+  ```
+
+  ```bash pnpm
+  pnpm dlx uixblocks@latest add <component-name>
+  ```
+
+  ```bash yarn
+  yarn dlx uixblocks@latest add <component-name>
+  ```
+</CodeGroup>
+
+### Examples
+
+```bash
+npx uixblocks@latest add button
+npx uixblocks@latest add accordion
+npx uixblocks@latest add card
+npx uixblocks@latest add dialog
+npx uixblocks@latest add input
+npx uixblocks@latest add tabs
+```
+
+### Available Components
+
+UIXBlocks includes 20 component categories, each with multiple variants. Pass the category name as the `<component-name>` argument:
+
+| Component | Variants | Category Page |
+|---|---|---|
+| `accordion` | 18 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/accordion) |
+| `breadcrumb` | 11 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/breadcrumb) |
+| `button` | 121 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/button) |
+| `card` | 12 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/card) |
+| `carousel` | 12 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/carousel) |
+| `checkbox` | 12 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/checkbox) |
+| `collapsible` | 11 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/collapsible) |
+| `command` | 11 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/command) |
+| `dialog` | 12 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/dialog) |
+| `drawer` | 22 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/drawer) |
+| `dropdown-menu` | 30 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/dropdown-menu) |
+| `input` | 24 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/input) |
+| `navigation-menu` | 20 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/navigation-menu) |
+| `pagination` | 19 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/pagination) |
+| `popover` | 14 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/popover) |
+| `select` | 13 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/select) |
+| `sheet` | 18 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/sheet) |
+| `switch` | 19 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/switch) |
+| `tabs` | 11 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/tabs) |
+| `tooltip` | 12 | [View →](https://uixblocks-frontend.js.uxdx.cc/components/tooltip) |
+
+<Tip>
+  Every component page on the UIXBlocks website shows the exact CLI command to use — just copy it from the **CLI** tab on any component detail page.
+</Tip>
+
+---
+
+## `shadcn add` — Install a Full Block
+
+Use this command to install a complete, production-ready page section (a "block") from the UIXBlocks registry into your Astro project.
+
+```bash
+pnpm dlx shadcn@latest add @uixblocks-astro/<block-name>
+```
+
+Replace `<block-name>` with the registry slug of the block you want to install. You can find the exact slug for each block on its detail page under the **CLI** tab.
+
+### Package Manager Variants
+
+<CodeGroup>
+  ```bash pnpm
+  pnpm dlx shadcn@latest add @uixblocks-astro/<block-name>
+  ```
+
+  ```bash npm
+  npx shadcn@latest add @uixblocks-astro/<block-name>
+  ```
+
+  ```bash yarn
+  yarn dlx shadcn@latest add @uixblocks-astro/<block-name>
+  ```
+</CodeGroup>
+
+### Examples
+
+```bash
+# Hero blocks
+pnpm dlx shadcn@latest add @uixblocks-astro/hero-centered-typewriter
+pnpm dlx shadcn@latest add @uixblocks-astro/hero-welcome-split
+pnpm dlx shadcn@latest add @uixblocks-astro/hero-welcome-stacked
+```
+
+### Finding Block Names
+
+Each block has a unique slug you use as the `<block-name>` argument. You can find the exact slug for any block on its detail page on the UIXBlocks website under the **CLI** tab — the full command is shown there, ready to copy and run.
+
+---
+
+## Command Summary
+
+| Command | Purpose |
+|---|---|
+| `npx uixblocks@latest add <component>` | Add a UI primitive to your project |
+| `pnpm dlx shadcn@latest add @uixblocks-astro/<block>` | Add a full page-section block to your project |

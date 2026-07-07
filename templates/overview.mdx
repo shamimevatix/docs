@@ -1,0 +1,57 @@
+---
+title: "UIXBlocks Templates — Full-Page Astro Site Designs"
+sidebarTitle: "Overview"
+description: "Discover full-page UIXBlocks templates for SaaS, e-commerce, fintech, portfolios, and more — filterable by style, platform, and pricing tier."
+---
+
+Templates are complete, multi-section page designs that give you an entire website layout in one go, rather than a single section. Where blocks handle one part of a page — the hero, the navbar, the CTA — templates combine those sections into a coherent full-page flow. UIXBlocks ships templates for SaaS dashboards, e-commerce storefronts, fintech products, marketing sites, portfolios, and beyond. Every template is production-ready: responsive, accessible, and styled with Tailwind CSS v4.
+
+## Filtering Templates
+
+The templates browser lets you narrow results by five dimensions:
+
+| Filter | Options |
+|---|---|
+| **Pricing** | Free · Basic · Pro |
+| **Category** | App · Marketing · Background · Ecommerce · Portfolio |
+| **Styles** | Light · Dark · Both |
+| **Colors** | Brand-colour palette picker |
+| **Platform** | Framer · Shopify · Webflow |
+
+<Note>
+  The templates library is actively expanding. If you don't find what you need today, log in and check the templates browser — new designs are added regularly.
+</Note>
+
+## Figma Design System
+
+Every UIXBlocks template originates in Figma before it is exported to code. The design system contains **400+ pre-built templates**, each designed with consistent spacing, colour tokens, and component architecture that maps directly to the Astro codebase.
+
+You can open any template in Figma and export it to Astro code using the **uixblocks/studio** plugin. The plugin reads Figma frames and generates clean, config-driven Astro components that match the same `HeroConfigBlock`, `NavbarConfigBlock`, and other typed interfaces used throughout the block library.
+
+<Accordion title="How the Figma-to-code workflow works">
+  <Steps>
+    <Step title="Open the Figma file">
+      Access the UIXBlocks Figma UI kit from your account dashboard. Browse the 400+ template frames organised by category.
+    </Step>
+    <Step title="Install the uixblocks/studio plugin">
+      Install the plugin from the Figma Community. It reads your selected frames and maps Figma components to UIXBlocks primitives.
+    </Step>
+    <Step title="Export to Astro">
+      Select one or more frames in Figma, run the plugin, and copy the generated Astro config output into your project. The plugin outputs valid `HeroConfigBlock`, `NavbarConfigBlock`, and other typed config objects — ready to drop into any UIXBlocks component.
+    </Step>
+    <Step title="Refine in code">
+      The exported config is a starting point. Adjust props, swap background styles, or add animation modes directly in your Astro component as needed.
+    </Step>
+  </Steps>
+</Accordion>
+
+## Explore Further
+
+<CardGroup cols={2}>
+  <Card title="Figma UI Kit" icon="figma" href="/figma/overview">
+    Learn how to navigate the 400+ template designs, use the uixblocks/studio plugin, and export frames to Astro code.
+  </Card>
+  <Card title="Pricing & Plans" icon="credit-card" href="/pricing/plans">
+    Compare Free, Basic, and Pro tiers to understand which templates are available at each level.
+  </Card>
+</CardGroup>

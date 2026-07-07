@@ -1,0 +1,87 @@
+---
+title: "UIXBlocks Blocks — Production-Ready UI Block Library"
+sidebarTitle: "Overview"
+description: "Explore every block category, learn the two installation methods, and understand the difference between Free and Pro blocks in UIXBlocks."
+---
+
+Blocks are production-ready page sections — think hero areas, navbars, and call-to-action strips — that you drop directly into your Astro project. Each block is larger and more opinionated than a single UI primitive: it ships with its own layout, background handling, animation logic, and responsive behaviour. You can adopt a block in two ways: copy the source straight from the browser or pull it in through the CLI registry.
+
+## Block Categories
+
+UIXBlocks organises every section into focused categories. New categories ship continuously as the library grows.
+
+<CardGroup cols={2}>
+  <Card title="Hero" icon="layout-panel-top" href="/blocks/hero">
+    7 blocks — centered, split, full-screen, and gallery layouts with rich animation support.
+  </Card>
+  <Card title="Navbar" icon="navigation" href="/blocks/overview">
+    8 variants — Simple, Dropdown, Mega Menu, Centered Logo, Sticky Scroll, Transparent, Search, and Announcement Bar.
+  </Card>
+  <Card title="CTA" icon="megaphone" href="/blocks/overview">
+    2 variants — Card with modal dialog, and Dismissible Banner with session persistence.
+  </Card>
+</CardGroup>
+
+<Note>
+  New block categories are added continuously. Log in to the blocks browser to see the latest additions.
+</Note>
+
+## Filtering Blocks
+
+The blocks browser lets you narrow results by four dimensions:
+
+| Filter | Options |
+|---|---|
+| **Pricing** | Free · Basic · Pro |
+| **Category** | App · Ecommerce · Background · Marketing · Portfolio |
+| **Platforms / CMS** | Shopify · Framer · Webflow |
+| **Style** | Light · Dark · Both |
+
+## Installation
+
+You can install any block using either of the two methods below.
+
+<Tabs>
+  <Tab title="Copy & Paste">
+    <Steps>
+      <Step title="Browse to the block">
+        Open the [blocks library](/blocks) and click on the block you want.
+      </Step>
+      <Step title="Switch to the Code tab">
+        On the block detail page, click the **Code** tab to reveal the full source.
+      </Step>
+      <Step title="Paste into your project">
+        Copy the Astro component source and the supporting files (Media, Button, Card, etc.) into the appropriate directories in your project.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="CLI (shadcn registry)">
+    <Steps>
+      <Step title="Run the add command">
+        Use the shadcn CLI to pull the block directly from the UIXBlocks registry:
+
+        ```bash
+        pnpm dlx shadcn@latest add @uixblocks-astro/<block-name>
+        ```
+
+        Replace `<block-name>` with the slug shown on the block detail page — for example, `hero-centered-typewriter`.
+      </Step>
+      <Step title="Import and configure">
+        The CLI copies the component and its dependencies into your project. Import the block in any Astro page and pass a `config` prop to customise it.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>
+
+## Free vs Pro
+
+All blocks are visible in the library browser. Access depends on your account tier.
+
+| Tier | Access |
+|---|---|
+| **Free** | Available immediately after you log in — no payment required. |
+| **Pro** | Requires an active Pro license. The block detail page will prompt you to sign in or upgrade. |
+
+<Tip>
+  You can preview every block — including Pro blocks — in the live preview iframe without a license. A license is only required to view the source code and use the CLI installer.
+</Tip>

@@ -1,0 +1,251 @@
+---
+title: "Install UIXBlocks in Your Astro Project"
+sidebarTitle: "Installation"
+description: "Set up a new Astro project with Tailwind CSS v4, Alpine.js, and all peer dependencies required to use UIXBlocks components and blocks."
+---
+
+UIXBlocks components are plain Astro files — there's no separate npm package to install for the component library itself. Instead, you set up your project with the right dependencies, then copy components in via the site or CLI. This guide walks you through creating a fresh Astro project, wiring up Tailwind CSS v4, and installing every peer dependency that UIXBlocks components rely on.
+
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- **Node.js 18 or later** — check with `node -v`
+- A package manager: **npm**, **pnpm**, or **yarn**
+- Basic familiarity with Astro and Tailwind CSS
+
+<Note>
+  UIXBlocks requires **Tailwind CSS v4**. The configuration API changed significantly from v3, so an existing Tailwind v3 project will need to be migrated before components render correctly.
+</Note>
+
+## Step-by-step setup
+
+<Steps>
+  <Step title="Create a new Astro project">
+    Scaffold a fresh Astro project using the official `create astro` CLI. Choose the "Empty" starter when prompted so you start with a clean slate.
+
+    <CodeGroup>
+      ```bash npm
+      npm create astro@latest my-app
+      ```
+
+      ```bash pnpm
+      pnpm create astro@latest my-app
+      ```
+
+      ```bash yarn
+      yarn create astro my-app
+      ```
+    </CodeGroup>
+
+    Then move into your project directory:
+
+    ```bash
+    cd my-app
+    ```
+  </Step>
+
+  <Step title="Add the React integration">
+    UIXBlocks components are built with React. Add the official Astro React integration so `.astro` files can render React components:
+
+    <CodeGroup>
+      ```bash npm
+      npx astro add react
+      ```
+
+      ```bash pnpm
+      pnpm astro add react
+      ```
+
+      ```bash yarn
+      yarn astro add react
+      ```
+    </CodeGroup>
+
+    The integration command automatically installs `@astrojs/react`, `react`, and `react-dom`, and updates your `astro.config.mjs`.
+  </Step>
+
+  <Step title="Install Tailwind CSS v4">
+    Add the Tailwind CSS v4 Astro integration. This configures the Vite plugin and creates a minimal CSS entry point automatically.
+
+    <CodeGroup>
+      ```bash npm
+      npx astro add tailwind
+      ```
+
+      ```bash pnpm
+      pnpm astro add tailwind
+      ```
+
+      ```bash yarn
+      yarn astro add tailwind
+      ```
+    </CodeGroup>
+
+    <Warning>
+      The `astro add tailwind` command installs **Tailwind CSS v4** for Astro projects created with a recent version of the Astro CLI. If your project already has an older `tailwind.config.*` file, remove it — Tailwind v4 uses CSS-first configuration instead of a JavaScript config file.
+    </Warning>
+
+    After installation, confirm your global stylesheet (typically `src/styles/global.css`) contains the Tailwind v4 import:
+
+    ```css
+    /* src/styles/global.css */
+    @import "tailwindcss";
+    ```
+  </Step>
+
+  <Step title="Install peer dependencies">
+    UIXBlocks components rely on five peer dependencies for variant management, class merging, icons, and interactivity. Install them all at once:
+
+    <CodeGroup>
+      ```bash npm
+      npm install class-variance-authority clsx tailwind-merge lucide-react alpinejs
+      ```
+
+      ```bash pnpm
+      pnpm add class-variance-authority clsx tailwind-merge lucide-react alpinejs
+      ```
+
+      ```bash yarn
+      yarn add class-variance-authority clsx tailwind-merge lucide-react alpinejs
+      ```
+    </CodeGroup>
+
+    Here's what each package does:
+
+    | Package | Purpose |
+    |---|---|
+    | `class-variance-authority` | Defines component variants (size, color, shape) with a type-safe API |
+    | `clsx` | Conditionally joins class names |
+    | `tailwind-merge` | Merges Tailwind class strings without style conflicts |
+    | `lucide-react` | Icon library used throughout UIXBlocks components |
+    | `alpinejs` | Lightweight JS framework used for interactive animations in blocks |
+  </Step>
+
+  <Step title="Configure Alpine.js">
+    Alpine.js powers the interactive animations and state in UIXBlocks blocks (typewriter effects, parallax cards, scroll indicators, and more). Register it in a client-side script so it's available globally across your Astro pages.
+
+    Create a file at `src/scripts/alpine.ts`:
+
+    ```typescript
+    // src/scripts/alpine.ts
+    import Alpine from "alpinejs";
+
+    window.Alpine = Alpine;
+    Alpine.start();
+    ```
+
+    Then add a `<script>` tag to your base layout so Alpine initialises on every page. Open (or create) `src/layouts/Layout.astro` and include:
+
+    ```astro
+    ---
+    // src/layouts/Layout.astro
+    ---
+
+    <!doctype html>
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><slot name="title">My App</slot></title>
+        <link rel="stylesheet" href="/src/styles/global.css" />
+      </head>
+      <body>
+        <slot />
+        <script>
+          import Alpine from "alpinejs";
+          window.Alpine = Alpine;
+          Alpine.start();
+        </script>
+      </body>
+    </html>
+    ```
+
+    <Note>
+      Alpine must be initialised in a client-side script (not a server-side `---` fence). The `<script>` tag inside `.astro` files is automatically processed by Vite and runs in the browser.
+    </Note>
+  </Step>
+
+  <Step title="Configure path aliases (recommended)">
+    UIXBlocks component imports use the `@/` alias (for example, `import Button from "@/components/ui/button/Button.astro"`). Add the alias to both your `tsconfig.json` and `astro.config.mjs` so imports resolve correctly.
+
+    **`tsconfig.json`**
+
+    ```json
+    {
+      "extends": "astro/tsconfigs/strict",
+      "compilerOptions": {
+        "baseUrl": ".",
+        "paths": {
+          "@/*": ["src/*"]
+        }
+      }
+    }
+    ```
+
+    **`astro.config.mjs`**
+
+    ```javascript
+    import { defineConfig } from "astro/config";
+    import react from "@astrojs/react";
+    import tailwind from "@astrojs/tailwind";
+
+    export default defineConfig({
+      integrations: [react(), tailwind()],
+      vite: {
+        resolve: {
+          alias: {
+            "@": new URL("./src", import.meta.url).pathname,
+          },
+        },
+      },
+    });
+    ```
+  </Step>
+
+  <Step title="Verify your setup">
+    Start the dev server to confirm everything is wired up correctly:
+
+    <CodeGroup>
+      ```bash npm
+      npm run dev
+      ```
+
+      ```bash pnpm
+      pnpm dev
+      ```
+
+      ```bash yarn
+      yarn dev
+      ```
+    </CodeGroup>
+
+    Your project should be running at `http://localhost:4321`. If Tailwind styles are being applied and the page loads without errors, you're ready to start adding UIXBlocks components.
+  </Step>
+</Steps>
+
+## Project structure after setup
+
+Your project should look roughly like this once everything is configured:
+
+```
+my-app/
+├── src/
+│   ├── components/
+│   │   └── ui/          ← UIXBlocks components go here
+│   ├── layouts/
+│   │   └── Layout.astro
+│   ├── pages/
+│   │   └── index.astro
+│   └── styles/
+│       └── global.css
+├── astro.config.mjs
+├── tsconfig.json
+└── package.json
+```
+
+As you add UIXBlocks components (via copy-paste or the CLI), they land in `src/components/ui/` and import cleanly using the `@/` alias.
+
+<Tip>
+  Setup complete — you're ready to add your first component. Jump to the [Quick Start guide](/quickstart) to copy-paste a Button or install a Hero block with one CLI command.
+</Tip>

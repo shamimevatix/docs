@@ -1,0 +1,116 @@
+{
+  "projectType": "saas",
+  "projectName": "UIXBlocks",
+  "projectDescription": "A comprehensive UI suite of copy-paste components, blocks, and templates built with Astro, React, Tailwind CSS v4, and Alpine.js, with a matching Figma design system.",
+  "theme": "willow",
+  "primaryColor": "#047c6c",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/overview",
+              "components/accordion",
+              "components/button",
+              "components/card",
+              "components/carousel",
+              "components/dialog",
+              "components/input",
+              "components/navigation-menu",
+              "components/tabs"
+            ]
+          },
+          {
+            "group": "Blocks",
+            "pages": [
+              "blocks/overview",
+              "blocks/hero"
+            ]
+          },
+          {
+            "group": "Templates",
+            "pages": [
+              "templates/overview"
+            ]
+          },
+          {
+            "group": "Figma Kit",
+            "pages": [
+              "figma/overview",
+              "figma/figma-to-code"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI & MCP",
+        "groups": [
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/overview",
+              "cli/commands"
+            ]
+          },
+          {
+            "group": "MCP",
+            "pages": [
+              "mcp/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Plans & Pricing",
+        "groups": [
+          {
+            "group": "Pricing",
+            "pages": [
+              "pricing/plans",
+              "pricing/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "1,145+ copy-paste React/Astro UI components across 20 categories",
+    "Production-ready Hero blocks with multiple layout and animation variants",
+    "Full-page sector-focused templates (SaaS, e-commerce, fintech, portfolio)",
+    "Figma design system with 8,000+ component variants and design tokens",
+    "uixblocks/studio Figma plugin for AI-powered Figma-to-code conversion",
+    "CLI tool (npx uixblocks add <block>) for instant project integration",
+    "MCP (Model Context Protocol) support for IDE integration",
+    "Dark mode support via Tailwind CSS v4 and semantic color tokens",
+    "Free, Basic, and Pro tier blocks with commercial licensing",
+    "Tech stack: Astro, React, Tailwind CSS v4, Alpine.js"
+  ],
+  "publicApiSurface": [
+    "npx uixblocks@latest add <component>",
+    "pnpm dlx shadcn@latest add @uixblocks-astro/<block-name>",
+    "Button component with variants: default, destructive, outline, secondary, ghost, link",
+    "Card sub-components: Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter, CardAction",
+    "Accordion with single/multiple modes and iconType: chevron | plus",
+    "Input with Alpine.js reactive state and custom input-change event",
+    "Dialog with x-trap focus management and maxWidth variants",
+    "Tabs with full keyboard navigation and horizontal/vertical orientation",
+    "Hero block with layout types: centered, split, split-reverse, sidebar, full-width, full-screen",
+    "Hero animation modes: typewriter, fade-words, slide-up, gradient-text, counter, glitch",
+    "uixblocks/studio Figma plugin for design-to-code conversion",
+    "Design token export in OKLCH, HEX, RGB, HSL for Tailwind CSS 4 and shadcn/ui"
+  ]
+}

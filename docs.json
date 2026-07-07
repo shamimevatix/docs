@@ -1,0 +1,101 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "UIXBlocks",
+  "theme": "willow",
+  "colors": {
+    "primary": "#047c6c"
+  },
+  "logo": {
+    "light": "https://media.brand.dev/3b76e540-b958-4762-8230-b77cc1294ab9.svg",
+    "dark": "https://media.brand.dev/3b76e540-b958-4762-8230-b77cc1294ab9.svg"
+  },
+  "favicon": "/favicon.svg",
+  "navbar": {
+    "primary": {
+      "type": "button",
+      "label": "Get Started",
+      "href": "https://uixblocks-frontend.js.uxdx.cc/signup"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Components",
+            "pages": [
+              "components/overview",
+              "components/accordion",
+              "components/button",
+              "components/card",
+              "components/carousel",
+              "components/dialog",
+              "components/input",
+              "components/navigation-menu",
+              "components/tabs"
+            ]
+          },
+          {
+            "group": "Blocks",
+            "pages": [
+              "blocks/overview",
+              "blocks/hero"
+            ]
+          },
+          {
+            "group": "Templates",
+            "pages": [
+              "templates/overview"
+            ]
+          },
+          {
+            "group": "Figma Kit",
+            "pages": [
+              "figma/overview",
+              "figma/figma-to-code"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "CLI & MCP",
+        "groups": [
+          {
+            "group": "CLI",
+            "pages": [
+              "cli/overview",
+              "cli/commands"
+            ]
+          },
+          {
+            "group": "MCP",
+            "pages": [
+              "mcp/overview"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Plans & Pricing",
+        "groups": [
+          {
+            "group": "Pricing",
+            "pages": [
+              "pricing/plans",
+              "pricing/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

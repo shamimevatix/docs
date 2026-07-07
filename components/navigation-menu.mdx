@@ -1,0 +1,195 @@
+---
+title: "Navigation Menu — Horizontal Mega Menus for Astro Sites"
+sidebarTitle: "Navigation Menu"
+description: "20 Astro navigation menu variants — dropdown sub-menus, ARIA roles, Escape-to-close, and click-outside dismiss. Visible at the md breakpoint and above."
+---
+
+The UIXBlocks Navigation Menu is a horizontal top-level navigation component that renders dropdown sub-menus on hover or click. It is designed for desktop viewports — the root element is `hidden` by default and switches to `flex` at the `md` breakpoint — and collapses open sub-menus automatically when the viewport shrinks to mobile. The Alpine.js state machine tracks which sub-menu is open, handles Escape key dismissal, and closes all menus when the user clicks outside the component.
+
+## Variants
+
+| # | Variant |
+|---|---|
+| 1 | Mixed Content Types |
+| 2 | Dashboard-style with Stats |
+| 3 | Tabbed Mega Menu |
+| 4 | Multi-level Nested Navigation |
+| 5 | Full Mega Menu |
+| 6 | Industry Solutions |
+| 7 | Resources with Lead Magnets |
+| 8 | Case Studies & Testimonials |
+| 9 | Pricing Tiers Preview |
+| 10 | Product Showcase with CTA |
+| 11 | Simple Links Bar |
+| 12 | Icon-first Navigation |
+| 13 | Badge Counts |
+| 14 | Breadcrumb-style |
+| 15 | Sticky with Scroll Spy |
+| 16 | Glassmorphism |
+| 17 | Minimal Dark |
+| 18 | Brand-coloured |
+| 19 | Two-row Header |
+| 20 | Off-canvas Mobile Fallback |
+
+## Installation
+
+```bash
+npx uixblocks@latest add navigation-menu
+```
+
+## How it works
+
+The `NavigationMenu` root sets up an Alpine.js data object with `nav__openMenu`, a string that holds the ID of the currently open sub-menu (or `null` when all are closed). Trigger elements call `nav__toggleMenu(id)` to open or close their associated content panel.
+
+A viewport `<div>` at the bottom of the root element acts as the shared container for all dropdown content. The viewport transitions in and out with opacity and scale animations when `nav__openMenu !== null`.
+
+### State machine methods
+
+| Method | Description |
+|---|---|
+| `nav__toggleMenu(menuId)` | Opens the sub-menu with the given ID, or closes it if it is already open |
+| `nav__closeMenu(menuId)` | Closes only the sub-menu with the given ID |
+| `nav__close()` | Closes all sub-menus |
+| `nav__isOpen(menuId)` | Returns `true` if the given sub-menu is currently open |
+
+### Accessibility
+
+The navigation menu follows WAI-ARIA patterns for navigation with dropdown sub-menus:
+
+- The root element uses `role="menubar"` for the trigger list
+- Individual trigger items expose `role="menuitem"` and `aria-haspopup="menu"`
+- `x-bind:aria-expanded` on each trigger reflects the current open state
+- Pressing `Escape` anywhere on the page calls `nav__close()` via `@keydown.escape.window`
+- Clicking outside the component triggers `@click.outside="nav__close"` on the root
+
+## Root component source
+
+```astro
+---
+// NavigationMenu.astro
+interface Props {
+  class?: string
+  viewport?: boolean
+  viewportWidth?: string
+  [key: string]: any
+}
+
+const { class: className, viewport = true, viewportWidth, ...alpineProps } = Astro.props
+
+const defaultXData = `{
+  nav__openMenu: null,
+  nav__viewport: ${viewport},
+  nav__isMobile: window.innerWidth < 768,
+  nav__isReady: false,
+
+  init() {
+    this.nav__init();
+    this.$nextTick(() => { this.nav__isReady = true; });
+  },
+
+  nav__init() {
+    this.nav__updateIsMobile();
+    window.addEventListener('resize', () => this.nav__updateIsMobile());
+  },
+
+  nav__updateIsMobile() {
+    this.nav__isMobile = window.innerWidth < 768;
+    if (this.nav__isMobile && this.nav__openMenu) {
+      this.nav__openMenu = null;
+    }
+  },
+
+  nav__toggleMenu(menuId) {
+    if (!this.nav__isReady) return;
+    this.nav__openMenu = this.nav__openMenu === menuId ? null : menuId;
+  },
+
+  nav__close() {
+    this.nav__openMenu = null;
+  },
+
+  nav__isOpen(menuId) {
+    return this.nav__isReady && this.nav__openMenu === menuId;
+  }
+}`
+---
+
+<div
+  x-data={defaultXData}
+  x-ref="root"
+  @keydown.escape.window="nav__close"
+  @click.outside="nav__close"
+  data-slot="navigation-menu"
+  class={cn(
+    'group/navigation-menu relative hidden md:flex max-w-max flex-1 items-center justify-center',
+    className
+  )}
+  {...alpineProps}
+>
+  <slot />
+  {viewport && (
+    <div class="absolute top-full left-0 isolate z-50 flex justify-center w-full md:w-auto">
+      <div
+        x-ref="viewport"
+        x-show="nav__openMenu !== null"
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0 scale-95"
+        x-transition:enter-end="opacity-100 scale-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 scale-100"
+        x-transition:leave-end="opacity-0 scale-95"
+        data-slot="navigation-menu-viewport"
+        class="origin-top-center bg-popover text-popover-foreground relative mt-1.5 overflow-hidden rounded-md border shadow"
+      />
+    </div>
+  )}
+</div>
+```
+
+## Usage example
+
+```astro
+---
+import NavigationMenu from './NavigationMenu.astro'
+import NavigationMenuList from './NavigationMenuList.astro'
+import NavigationMenuItem from './NavigationMenuItem.astro'
+import NavigationMenuTrigger from './NavigationMenuTrigger.astro'
+import NavigationMenuContent from './NavigationMenuContent.astro'
+import NavigationMenuLink from './NavigationMenuLink.astro'
+---
+
+<NavigationMenu>
+  <NavigationMenuList>
+
+    <NavigationMenuItem>
+      <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+      <NavigationMenuContent>
+        <NavigationMenuLink href="/products/analytics">Analytics</NavigationMenuLink>
+        <NavigationMenuLink href="/products/automation">Automation</NavigationMenuLink>
+        <NavigationMenuLink href="/products/integrations">Integrations</NavigationMenuLink>
+      </NavigationMenuContent>
+    </NavigationMenuItem>
+
+    <NavigationMenuItem>
+      <NavigationMenuTrigger>Solutions</NavigationMenuTrigger>
+      <NavigationMenuContent>
+        <NavigationMenuLink href="/solutions/enterprise">Enterprise</NavigationMenuLink>
+        <NavigationMenuLink href="/solutions/startups">Startups</NavigationMenuLink>
+      </NavigationMenuContent>
+    </NavigationMenuItem>
+
+    <NavigationMenuItem>
+      <NavigationMenuLink href="/pricing">Pricing</NavigationMenuLink>
+    </NavigationMenuItem>
+
+  </NavigationMenuList>
+</NavigationMenu>
+```
+
+<Note>
+  The navigation menu root has `hidden md:flex` in its default classes. It does not render a mobile hamburger menu. For mobile navigation, pair this component with a Drawer or Sheet component that you show on small screens.
+</Note>
+
+<Tip>
+  Set `viewport={false}` if you want each sub-menu to position itself independently below its own trigger rather than using the shared viewport container. This is useful for simpler navigation bars where the Mega Menu viewport effect is not needed.
+</Tip>

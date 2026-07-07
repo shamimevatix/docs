@@ -1,0 +1,260 @@
+---
+title: "Input Component — 24 Validated Input Variants for Astro"
+sidebarTitle: "Input"
+description: "24 input variants for Astro — validation, currency, range slider, file upload, and time. Alpine.js state machine dispatches a custom input-change event."
+---
+
+The UIXBlocks Input component wraps a native HTML `<input>` element with an Alpine.js state machine that manages value, type, disabled state, and error state reactively. It dispatches a custom `input-change` event on every keystroke so parent components can subscribe to changes without polling. With 24 variants covering everything from live email validation to styled file pickers, you have a ready-made input for virtually every form field type.
+
+## Variants
+
+| # | Variant |
+|---|---|
+| 1 | Live Validation |
+| 2 | Multiple Validation |
+| 3 | Warning State |
+| 4 | Success State |
+| 5 | Error State |
+| 6 | Currency Input |
+| 7 | Disabled Input |
+| 8 | Range Slider |
+| 9 | Time Input |
+| 10 | File Input |
+| 11 | Search Input |
+| 12 | Password with Toggle |
+| 13 | Phone Number |
+| 14 | Credit Card |
+| 15 | OTP / Pin Input |
+| 16 | Floating Label |
+| 17 | Inline Label |
+| 18 | Prefix / Suffix |
+| 19 | Character Count |
+| 20 | Auto-grow Textarea |
+| 21 | Clearable Input |
+| 22 | Copy-to-Clipboard |
+| 23 | Colour Picker |
+| 24 | Combobox |
+
+## Installation
+
+```bash
+npx uixblocks@latest add input
+```
+
+## Props
+
+<ParamField path="type" type="'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search'" default="'text'">
+  The HTML input type. Bound to `input__type` in Alpine.js state so you can change the type reactively at runtime.
+</ParamField>
+
+<ParamField path="value" type="string | number" default="''">
+  Initial value synced to `input__value`. The component sets `this.$refs.input.value` on `init()` to keep the DOM in sync.
+</ParamField>
+
+<ParamField path="placeholder" type="string" default="'Start typing...'">
+  Placeholder text shown when the input is empty.
+</ParamField>
+
+<ParamField path="disabled" type="boolean" default="false">
+  Bound to `input__disabled`. When `true`, applies `cursor-not-allowed` and `opacity-50` and prevents interaction.
+</ParamField>
+
+<ParamField path="readonly" type="boolean" default="false">
+  Bound to `input__readonly`. When `true`, applies `cursor-default` and a light grey background.
+</ParamField>
+
+<ParamField path="required" type="boolean" default="false">
+  Sets the native `required` attribute for form validation.
+</ParamField>
+
+<ParamField path="error" type="boolean" default="false">
+  Bound to `input__error`. When `true`, sets `data-error="true"` on the `<input>` element, triggering red border and focus ring via CSS attribute selectors.
+</ParamField>
+
+<ParamField path="id" type="string">
+  The HTML `id` attribute. Pair with a `<label for="...">` for accessible labelling.
+</ParamField>
+
+<ParamField path="name" type="string">
+  The form field name. Included in the `input-change` event payload.
+</ParamField>
+
+## Alpine.js state
+
+The `x-data` object initialised on the wrapper `<div>` exposes the following reactive properties:
+
+| Property | Type | Description |
+|---|---|---|
+| `input__value` | `string` | The current input value, kept in sync with the DOM via `x-bind:value` |
+| `input__type` | `string` | The current input type, changeable at runtime |
+| `input__disabled` | `boolean` | Whether the input is disabled |
+| `input__readonly` | `boolean` | Whether the input is read-only |
+| `input__error` | `boolean` | Whether the input is in an error state |
+
+## Methods
+
+| Method | Description |
+|---|---|
+| `input__handleInput()` | Syncs `input__value` from the DOM and dispatches the `input-change` custom event |
+| `input__clear()` | Resets `input__value` to `''`, clears the DOM input, and returns focus |
+| `input__setValue(newValue)` | Programmatically sets both `input__value` and the DOM input value |
+
+## The `input-change` custom event
+
+Every call to `input__handleInput()` dispatches a custom `input-change` event on the wrapper element. The event detail contains:
+
+```javascript
+{
+  value: string,   // Current input value
+  name: string,    // The `name` prop passed to Input.astro
+  type: string     // Current input type
+}
+```
+
+Listen from a parent Alpine component using `x-on:input-change.window` or `@input-change`:
+
+```astro
+<div x-data="{ email: '' }" @input-change="email = $event.detail.value">
+  <!-- Input component here -->
+</div>
+```
+
+## Full Input.astro source
+
+```astro
+---
+// Input.astro
+interface Props {
+  class?: string
+  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search'
+  value?: string | number
+  placeholder?: string
+  disabled?: boolean
+  readonly?: boolean
+  required?: boolean
+  id?: string
+  name?: string
+  error?: boolean
+  [key: string]: any
+}
+
+const {
+  class: className,
+  type = 'text',
+  value = '',
+  placeholder = 'Start typing...',
+  disabled = false,
+  readonly = false,
+  required = false,
+  id,
+  name,
+  error = false,
+  ...alpineProps
+} = Astro.props
+
+const inputData = `{
+  input__value: '${value}',
+  input__type: '${type}',
+  input__disabled: ${disabled},
+  input__readonly: ${readonly},
+  input__error: ${error},
+
+  init() {
+    this.$refs.input.value = this.input__value;
+  },
+
+  input__handleInput() {
+    this.input__value = this.$refs.input.value;
+    this.$dispatch('input-change', {
+      value: this.input__value,
+      name: '${name}',
+      type: this.input__type
+    });
+  },
+
+  input__clear() {
+    this.input__value = '';
+    this.$refs.input.value = '';
+    this.$refs.input.focus();
+  },
+
+  input__setValue(newValue) {
+    this.input__value = newValue;
+    this.$refs.input.value = newValue;
+  }
+}`
+---
+
+<div x-data={inputData} class={cn('relative', className)} {...alpineProps}>
+  <input
+    x-ref="input"
+    x-bind:type="input__type"
+    x-bind:value="input__value"
+    placeholder={placeholder}
+    x-bind:disabled="input__disabled"
+    x-bind:readonly="input__readonly"
+    required={required}
+    id={id}
+    name={name}
+    x-on:input="input__handleInput()"
+    x-bind:data-error="input__error.toString()"
+  />
+</div>
+```
+
+## Usage examples
+
+### Basic text input
+
+```astro
+---
+import Input from './Input.astro'
+---
+
+<Input
+  type="text"
+  placeholder="Enter your name"
+  id="name"
+  name="name"
+  required
+/>
+```
+
+### Live email validation
+
+```astro
+<div
+  x-data="{ valid: true }"
+  @input-change="valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($event.detail.value)"
+>
+  <Input
+    type="email"
+    placeholder="you@example.com"
+    name="email"
+    x-bind:error="!valid"
+  />
+  <p x-show="!valid" x-cloak>Please enter a valid email address.</p>
+</div>
+```
+
+### Clearable input with programmatic reset
+
+```astro
+<div x-data x-ref="inputWrapper">
+  <Input id="search" name="search" placeholder="Search…" type="search" />
+  <button
+    type="button"
+    x-on:click="$refs.inputWrapper.querySelector('[x-data]').__x.$data.input__clear()"
+  >
+    Clear
+  </button>
+</div>
+```
+
+<Note>
+  The `error` prop sets a `data-error` attribute on the `<input>` element rather than applying classes directly. This keeps the styling declarative and lets you target error state from a parent CSS selector without additional JavaScript.
+</Note>
+
+<Tip>
+  Use `input__setValue(newValue)` from a sibling Alpine component to fill in a field programmatically — for example, when a user selects an address from an autocomplete list.
+</Tip>

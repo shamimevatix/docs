@@ -1,0 +1,296 @@
+---
+title: "Accordion Component — Collapsible Panels for Astro UI"
+sidebarTitle: "Accordion"
+description: "18 accordion variants for Astro with single and multiple open modes, chevron or plus icons, smooth x-collapse animations, and full WAI-ARIA compliance."
+---
+
+The UIXBlocks Accordion gives you a fully accessible, animated collapsible panel system with zero external dependencies beyond Alpine.js. It ships in 18 variants — from minimal FAQs to form-embedded panels and tab-style layouts — and exposes a clean Alpine.js state machine you can hook into from anywhere on the page.
+
+## Variants
+
+The accordion collection includes these 18 variants:
+
+1. Multiple Open
+2. Form with Plus Trigger
+3. Form
+4. Tabs with Plus Trigger
+5. Tabs
+6. Default
+7. Subtitle
+8. Subtitle with Plus Trigger
+9. Subtitle with Left Icon (Plus Trigger)
+10. Subtitle with Left Icon
+11. Icon Right
+12. Icon Left
+13. Bordered
+14. Underline
+15. Flush
+16. Numbered
+17. Centered
+18. Compact
+
+## Installation
+
+Install the accordion via the UIXBlocks CLI:
+
+```bash
+npx uixblocks@latest add accordion
+```
+
+## Sub-components
+
+The accordion is composed of four Astro files that you copy into your project together.
+
+| File | Purpose |
+|---|---|
+| `Accordion.astro` | Root container; owns the Alpine.js state machine |
+| `AccordionItem.astro` | Wraps a single panel; generates a unique panel ID |
+| `AccordionTrigger.astro` | The clickable button that toggles a panel |
+| `AccordionContent.astro` | The collapsible content area; uses `x-collapse` |
+
+### Accordion.astro
+
+The root component initialises Alpine.js state and accepts layout props.
+
+```astro
+---
+// Accordion.astro
+import { cva, type VariantProps } from 'class-variance-authority'
+import { clsx, type ClassValue } from 'clsx'
+import { twMerge } from 'tailwind-merge'
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+export const overflowVariants = {
+  auto: 'overflow-auto',
+  fixed: 'overflow-hidden',
+  expand: '',
+  wrap: 'flex-wrap',
+  show: 'overflow-visible',
+}
+
+const accordionVariants = cva('relative w-full', {
+  variants: {
+    maxWidth: {
+      sm: 'max-w-sm',
+      md: 'max-w-md',
+      lg: 'max-w-lg',
+      xl: 'max-w-xl',
+      full: 'max-w-full',
+    },
+    centered: {
+      true: 'mx-auto',
+      false: '',
+    },
+    overflow: overflowVariants,
+  },
+})
+
+export interface Props extends VariantProps<typeof accordionVariants> {
+  maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
+  centered?: boolean
+  mode?: 'single' | 'multiple'
+  class?: string
+  [key: string]: any
+}
+
+const {
+  maxWidth = 'md',
+  centered = true,
+  overflow = 'fixed',
+  mode = 'single',
+  class: className,
+  ...alpineProps
+} = Astro.props
+
+const defaultXData = `{
+  accordion__mode: '${mode}',
+  accordion__active: '${mode}' === 'multiple' ? [] : '',
+  accordion__toggle(id) {
+    if (this.accordion__mode === 'multiple') {
+      if (this.accordion__active.includes(id)) {
+        this.accordion__active = this.accordion__active.filter(i => i !== id);
+      } else {
+        this.accordion__active.push(id);
+      }
+    } else {
+      this.accordion__active = this.accordion__active === id ? '' : id;
+    }
+  },
+  accordion__isOpen(id) {
+    return this.accordion__mode === 'multiple'
+      ? this.accordion__active.includes(id)
+      : this.accordion__active === id;
+  }
+}`
+---
+
+<div
+  x-data={defaultXData}
+  {...alpineProps}
+  class={cn(accordionVariants({ maxWidth, centered, overflow }), className)}
+>
+  <slot />
+</div>
+```
+
+### AccordionItem.astro
+
+Each item generates a unique Alpine.js ID using `$id('accordion')` so sibling panels never conflict.
+
+```astro
+---
+// AccordionItem.astro
+const accordionItemVariants = cva(
+  'duration-200 ease-out bg-background border border-border rounded-md cursor-pointer group mb-2',
+  {
+    variants: {
+      variant: {
+        default: 'bg-background border-border',
+        elevated: 'bg-background border-border shadow-elevated',
+        flat: 'bg-background border-border shadow-flat',
+      },
+    },
+  }
+)
+
+export interface Props extends VariantProps<typeof accordionItemVariants> {
+  variant?: 'default' | 'elevated' | 'flat'
+  class?: string
+  [key: string]: any
+}
+
+const { variant = 'default', class: className, ...alpineProps } = Astro.props
+---
+
+<div
+  x-data="{ id: $id('accordion') }"
+  class={cn(accordionItemVariants({ variant }), className)}
+  {...alpineProps}
+>
+  <slot />
+</div>
+```
+
+### AccordionTrigger.astro
+
+The trigger calls `accordion__toggle(id)` on click and updates the icon based on `accordion__isOpen(id)`.
+
+```astro
+---
+// AccordionTrigger.astro
+export interface Props extends VariantProps<typeof accordionTriggerVariants> {
+  iconType?: 'chevron' | 'plus'
+  text?: string
+  variant?: 'default' | 'subtle'
+  class?: string
+  asChild?: boolean
+  [key: string]: any
+}
+---
+
+<button
+  x-on:click="accordion__toggle(id)"
+  type="button"
+  {...alpineProps}
+>
+  <slot />
+  <!-- chevron rotates 180° when open; plus/minus swaps opacity -->
+</button>
+```
+
+### AccordionContent.astro
+
+Content uses Alpine.js `x-show` combined with the `x-collapse` plugin for smooth height animation.
+
+```astro
+---
+// AccordionContent.astro
+export interface Props extends VariantProps<typeof accordionContentVariants> {
+  text?: string
+  variant?: 'default' | 'emphasized'
+  class?: string
+  [key: string]: any
+}
+---
+
+<div x-show="accordion__isOpen(id)" x-cloak x-collapse {...alpineProps}>
+  <div class={cn(accordionContentVariants({ variant, overflow }), className)}>
+    {text ? <span x-text={text} /> : <slot />}
+  </div>
+</div>
+```
+
+## Props
+
+<ParamField path="mode" type="'single' | 'multiple'" default="'single'">
+  Controls whether one or many panels can be open simultaneously. Use `multiple` for settings panels or filter drawers where users compare content across sections.
+</ParamField>
+
+<ParamField path="iconType" type="'chevron' | 'plus'" default="'chevron'">
+  The icon style rendered inside `AccordionTrigger`. `chevron` rotates 180° when the panel opens; `plus` morphs into a minus icon.
+</ParamField>
+
+<ParamField path="maxWidth" type="'sm' | 'md' | 'lg' | 'xl' | 'full'" default="'md'">
+  Sets the maximum width of the accordion container via a Tailwind CVA variant.
+</ParamField>
+
+<ParamField path="centered" type="boolean" default="true">
+  When `true`, applies `mx-auto` to horizontally centre the accordion within its parent.
+</ParamField>
+
+<ParamField path="overflow" type="'auto' | 'fixed' | 'expand' | 'wrap' | 'show'" default="'fixed'">
+  Controls how content that exceeds the container width is handled. `fixed` clips content; `expand` removes all constraints.
+</ParamField>
+
+## Alpine.js state machine
+
+The `Accordion.astro` root component exposes these methods to any child via Alpine.js scope:
+
+| Method | Description |
+|---|---|
+| `accordion__toggle(id)` | Opens the panel with the given ID if it is closed, closes it if it is open. In `single` mode, also closes the previously open panel. |
+| `accordion__isOpen(id)` | Returns `true` if the panel with the given ID is currently open. |
+
+## Usage example
+
+```astro
+---
+import Accordion from './Accordion.astro'
+import AccordionItem from './AccordionItem.astro'
+import AccordionTrigger from './AccordionTrigger.astro'
+import AccordionContent from './AccordionContent.astro'
+---
+
+<Accordion mode="single" maxWidth="lg" centered>
+  <AccordionItem>
+    <AccordionTrigger iconType="chevron">
+      What is UIXBlocks?
+    </AccordionTrigger>
+    <AccordionContent>
+      UIXBlocks is a collection of copy-paste components built with Astro,
+      Tailwind CSS v4, and Alpine.js.
+    </AccordionContent>
+  </AccordionItem>
+
+  <AccordionItem>
+    <AccordionTrigger iconType="chevron">
+      Do I need a framework?
+    </AccordionTrigger>
+    <AccordionContent>
+      No. Every component is an Astro file that ships zero client JavaScript
+      unless it uses Alpine.js for interactivity.
+    </AccordionContent>
+  </AccordionItem>
+</Accordion>
+```
+
+<Tip>
+  Pass `mode="multiple"` to `Accordion` when you want several panels open at once — useful for comparison-style interfaces or settings pages.
+</Tip>
+
+<Note>
+  The `x-collapse` directive requires the Alpine.js Collapse plugin. Make sure you include `@alpinejs/collapse` in your project before using `AccordionContent`.
+</Note>
